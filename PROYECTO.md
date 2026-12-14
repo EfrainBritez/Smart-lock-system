@@ -3,8 +3,8 @@
 > Documento de contexto del proyecto. Resume todo lo decidido, construido y medido hasta ahora,
 > y define las etapas pendientes. Sirve para retomar el desarrollo en cualquier chat o sesión nueva.
 
-**Última actualización:** 14 dic 2026 (última actividad en hardware: 24 nov 2026)
-**Estado actual:** Etapa A ✅ · C1 ✅ · C2 ✅ · **C3a ✅** (el Grove calcula el embedding, 162 ms) · **C3b 🟡** (primera medición de precisión: insuficiente, falta diagnosticar la causa)
+**Última actualización:** 15 dic 2026 (última actividad en hardware: 15 dic 2026)
+**Estado actual:** Etapa A ✅ · C1 ✅ · C2 ✅ · C3a ✅ · C3b ✅ (diagnosticada) · **C3c ✅** (cara alineada con el face mesh, en el Grove) · **C3d ✅** (eventos chicos: sin reinicios en una prueba de 7 min 25 s) · **Pendiente:** medir la precisión real del Grove con el firmware C3d (≥ 5 personas) y recalibrar el umbral
 
 ---
 
@@ -134,7 +134,7 @@ python face_system.py --source grove --grove-port COM5 recognize --wio-port COM7
 |---|---|---|---|
 | **C1** | Exportar, cuantizar a int8, pasar por Vela y evaluar en Python | No | ✅ Hecha |
 | **C2** | Compilar y grabar el ejemplo `tflm_fd_fm` sin cambios; medir memoria | Sí | ✅ Grabado y funcionando (`C2_/Grove.log`, 3 nov) |
-| **C3** | Integrar MobileFaceNet al firmware; enviar el vector por serial y compararlo con la referencia de C1 | Sí | 🟡 C3a ✅ embedding en el Grove (24 nov) · C3b 🟡 precisión insuficiente (TPR@FAR=1 % = 0.196) |
+| **C3** | Integrar MobileFaceNet al firmware; enviar el vector por serial y compararlo con la referencia de C1 | Sí | 🟡 C3a ✅ · C3b ✅ (TPR@FAR=1 % 0.196 sin alinear) · C3c ✅ alineación (float32: TPR 0.76) · C3d ✅ estable (7 min, 0 reinicios) · falta medir la precisión en el Grove (int8) |
 | **C4** | Grove ↔ Wio por UART; BD y comparación en el Wio; quitar la PC | Sí | ⏳ Pendiente |
 | **C5** | Pulido: umbral, rendimiento, *liveness* (anti-foto) | Sí | ⏳ Pendiente |
 
@@ -315,12 +315,68 @@ Capturas con `Device_embeddings.py collect COM7 <nombre> --count 30` → `C3_/de
   revisadas `crop` = 240 px, todo el alto de la imagen: entra fondo y hombros); (3) entrada en gris replicado.
 - Conjuntos de comparación distintos (2 personas / 3 personas, otras fotos y otra cámara): la diferencia con C1 es indicativa, no exacta.
 
-**Pendiente para cerrar C3b:**
+**Pendiente para cerrar C3b** (los puntos 1 y 3 quedaron resueltos con C3c; el 2 sigue sin ejecutarse; el 4 está pendiente):
 1. Recalcular en Python los embeddings de las fotos de `device_db/` (alineación vs recorte ajustado vs color) para ver cuál
    causa recupera más precisión. Falta confirmar la resolución y el contenido de esos JPEG.
 2. Ejecutar `C1_/06 gray vs color.py` y **guardar su salida** (hoy no hay resultado registrado).
 3. Según (1) y (2): recorte más ajustado, alineación con 5 puntos de la malla facial en C, o cambiar el modo de captura a color.
 4. Recalibrar el umbral con embeddings reales del Grove (priorizar no aceptar desconocidos) y ampliar a ≥ 5 personas.
+
+#### C3c — cara alineada con el face mesh ✅ (15 dic 2026)
+
+**Diagnóstico** (ONNX float32 sobre las fotos de `device_db/`, con `Device_embeddings.py realign`):
+
+- La cuantización int8 **no** es la causa: con float32 y el mismo recorte el resultado es casi igual al del Grove.
+- Color o gris da lo mismo. La caja de cara que usa el firmware llega casi siempre como toda la imagen (recorte de 240 px).
+- Los eventos ya traían 468 puntos del face mesh (`fm_points`), así que se puede alinear sin modelos nuevos.
+
+| Variante (4 personas × 30; Alan, Diego, Efra, Fran) | Misma persona | Distintas | Exactitud | TPR@FAR=1 % |
+|---|---|---|---|---|
+| Vectores del módulo (recorte, int8) | 0.415 | 0.236 | 0.716 | 0.278 |
+| Recorte del firmware (float32) | 0.423 | 0.245 | 0.715 | 0.226 |
+| **Alineado con 5 puntos del mesh (float32)** | 0.433 | 0.098 | **0.896** | **0.763** |
+
+Con 3 personas (Diego, Efra, Fran) salió exactitud 0.875 y TPR 0.726; con el ajuste por mínimos cuadrados que usa el firmware, 0.874 y 0.722.
+Es float32 y con pocas personas: el valor en el Grove (int8) hay que medirlo.
+
+**Parche `C3_/Apply_c3c.py`** (solo `cvapp_fd_fm.cpp`, sobre C3a v2):
+
+- Hallazgo del SDK: `emb_run()` se llamaba **antes** del face mesh (sin puntos del frame actual). C3c la mueve después del mesh.
+- Con 5 puntos (centro de cada ojo, nariz, comisuras de la boca) calcula una similitud (escala + giro + traslación, mínimos cuadrados)
+  hacia la plantilla ArcFace 112×112 y muestrea el plano Y con interpolación bilineal desde `pad_img`
+  (el recorte cuadrado que el SDK ya prepara para el face mesh): sin memoria extra.
+- Si el mesh es dudoso (score < 0.35, distancia entre ojos fuera de 18–150 px o caja cuadrada exacta) el embedding sale con `valid=0`.
+- La función de C se comparó con Python sobre 45 frames reales: diferencia máxima de 1 nivel de gris.
+- Arranque: `EMB: modelo listo C3c (...)`.
+
+**Resultado en el Grove (log del 15 dic, 00:30):** compiló, cargó y calcula embeddings alineados: 34 válidos de 129 eventos, 164 ms
+por embedding (igual que antes). La identificación sobre esos vectores fue coherente (dos bloques seguidos, Efra y luego Fran,
+margen medio 0.39 sobre la segunda persona). El coseno vector del módulo vs Python float32 sobre el mismo frame bajó a **0.82**
+(mínimo 0.58; con el recorte antiguo era ~0.92): el int8 pierde algo más con la cara alineada; hay que vigilarlo.
+
+**Problema: reinicios por watchdog.** 13 arranques en ~3 min (12 reinicios), cada 3 a 21 eventos. En 10 de los 12 casos el último
+evento traía un embedding válido; los eventos sin cara no se colgaban. El log original de noviembre (136 eventos de hasta 13.8 KB)
+no tiene reinicios. Los eventos de C3c medían 13–16 KB.
+
+#### C3d — eventos más chicos ✅ (15 dic 2026)
+
+**Parche `C3_/Apply_c3d.py`** (sobre C3c): el evento deja de llevar los 468 puntos del mesh (lo que más pesa) y el firmware ya no
+construye el struct de puntos (grande, en la pila, más una copia en el heap). `fm_points` conserva su forma (caja, puntos vacíos,
+iris vacío, 10 ángulos en cero). Interruptor `EMB_SEND_MESH` (0 por defecto) para volver a mandarlos. Arranque: `EMB: modelo listo C3d`.
+
+| Prueba | Duración | Arranques | Avisos de watchdog | Eventos / válidos | Tamaño de evento |
+|---|---|---|---|---|---|
+| C3c | ~3 min | 13 | 12 reinicios | 129 / 34 | 13–16 KB |
+| C3d, corta | 27 s | 1 | 0 | 90 / 52 | 5.4–6.2 KB (válidos) |
+| **C3d, larga** | **7 min 25 s** | **1** | **0** | **2118 / 557** | 3–7 KB |
+
+- Sin HardFault ni errores. El aviso "if still fail, please modify linker script heap size" es normal del SDK (también está en el log original).
+- **Causa raíz sin confirmar:** la pista es el tamaño del evento y el struct de puntos (pila/heap), no la NPU.
+- Consecuencia: con C3d `collect` ya no guarda puntos del mesh (no hacen falta para identificar); `realign` solo sirve con datos recolectados antes.
+- Identificación en la corrida larga: los 557 vectores se repartieron entre las 4 plantillas (Alan 182, Fran 160, Diego 110, Efra 105);
+  no hay verdad etiquetada de quién estuvo frente a la cámara, así que no se puede juzgar. Hay frames flojos (5 % peor: similitud ≤ 0.31).
+
+**Pendiente:** recolectar con C3d a ≥ 5 personas (30 vectores cada una), `evaluate`, y fijar el umbral con vectores reales del Grove.
 
 ### C4 — Wio autónomo ⏳
 
@@ -403,26 +459,27 @@ C3_/device_db/
 | PReLU no soportado en la NPU | ✅ Resuelto | Descompuesto en 5 ops soportadas |
 | Pérdida de precisión por int8 | ✅ Aceptable (0.962 en C1) | Plan B: int16_act |
 | SRAM del Grove | ✅ El modelo carga (arena 1210 KiB) | Medir la SRAM libre real; vigilar al añadir alineación |
-| Reinicios por watchdog | ⚠️ Resuelto con v2 en una corrida de ~28 s; causa raíz sin confirmar | Corrida larga con solo PuTTY; si reaparece, repetir con `Trace_c3a.py` |
-| **Precisión en el Grove** | ❌ TPR@FAR=1 % = 0.196, exactitud 0.745 | Diagnosticar con las fotos de `device_db/` (alineación, recorte, gris) |
-| Alineación facial en C | ⏳ | Línea base sin alinear ya medida; decidir tras el diagnóstico |
+| Reinicios por watchdog | ✅ Sin reinicios en 7 min 25 s con C3d (con C3c: 12 en 3 min); causa raíz sin confirmar | Repetir con ≥ 10 min y con cara presente casi todo el tiempo; si reaparece, `Trace_c3a.py` |
+| **Precisión en el Grove** | 🟡 Sin alinear: TPR@FAR=1 % 0.196. Alineado (float32, 4 personas): 0.763. Falta medir con el firmware C3d (int8) | `collect` con C3d, ≥ 5 personas, `evaluate`; el coseno int8 vs float bajó a 0.82 con la alineación |
+| Alineación facial en C | ✅ Hecha (C3c) | Falta compilar con otro toolchain para comparar, y medirla con más personas |
 | Entrada en gris (plano Y) | ⏳ | Ejecutar y registrar `06 gray vs color.py` |
 | Grabación del modelo por xmodem | ⚠️ Falló una vez (64 %) | Reconectar, cerrar programas, regrabar; usar `--firmware-only` si solo cambia el firmware |
 | `vela_config.ini` no oficial | ✅ Reemplazado por el oficial | — |
-| Dataset pequeño | ⚠️ 3 personas × 30 vectores | ≥ 5 personas con la cámara del Grove |
+| Dataset pequeño | ⚠️ 4 personas × 30 vectores (firmware anterior) | ≥ 5 personas con el firmware C3d |
 | Ataques con foto | ⏳ | *Liveness* en C5 |
-| **Privacidad: datos biométricos en el repo** | ⚠️ `C2_/Grove.log` ya está en GitHub (commit `3d94616`, 136 eventos con imagen del frame); `C3_/device_db/` aún sin añadir pero sin regla en `.gitignore` | Añadir las reglas de la sección 7; `git rm --cached C2_/Grove.log`; comprobar si el repo es público y, si lo es y las imágenes identifican a alguien, limpiar el historial |
+| **Privacidad: datos biométricos en el repo** | ⚠️ `C2_/Grove.log` ya está en GitHub (commit `3d94616`); los logs nuevos (hasta 13 MB, con imágenes) y `C3_/device_db/` no se deben subir. Los compañeros se encargan del `.gitignore` | Reglas de la sección 7; `git rm --cached C2_/Grove.log`; comprobar si el repo es público |
 | PDF del equipo desactualizado | ⚠️ Aún dice que C3a no se ha probado | Regenerarlo con este estado |
 
 ---
 
 ## 9. Próximo paso inmediato
 
-1. **Privacidad (primero):** añadir las reglas de la sección 7 al `.gitignore`, `git rm --cached C2_/Grove.log` y revisar
-   si el repo `Smart-lock-system` es público.
-2. **Diagnóstico de precisión (C3b):** recalcular en Python con las fotos de `C3_/device_db/` (alineación / recorte ajustado / color) y
-   ejecutar `C1_/06 gray vs color.py` guardando la salida en un `.txt`.
-3. **Estabilidad:** corrida larga (≥ 5 min) del firmware v2 con solo PuTTY conectado.
-4. Aplicar la mejora que resulte del diagnóstico, repetir `collect` + `evaluate` con ≥ 5 personas y recalibrar el umbral.
-5. Cuando la precisión sea aceptable: C4 (Grove ↔ Wio por UART, base de datos y comparación en el Wio).
-6. Regenerar `Proyecto_Reconocimiento_Facial.pdf` con este estado.
+1. **Privacidad:** los compañeros añaden las reglas al `.gitignore` y deciden qué hacer con `C2_/Grove.log` ya publicado.
+   Mientras tanto no subir `C3_/device_db/`, `*.npz` ni los `Grove.log` nuevos.
+2. **Recolectar con el firmware C3d:** ≥ 5 personas, `collect COM7 <nombre> --count 30` (cada una puede hacerlo en su PC y
+   pasar el `.npz` y la carpeta de fotos por fuera de git; ver `requirements_collect` en el chat: `numpy`, `opencv-python`, `pyserial`).
+3. **`evaluate`** con esos vectores: exactitud, TPR@FAR=1 % y **umbral real** (meta: TPR ≥ 0.70; C1 daba 0.81).
+4. **Estabilidad:** repetir la prueba larga (≥ 10 min) con cara presente casi todo el tiempo.
+5. **C4:** Grove ↔ Wio por UART, base de datos y comparación en el Wio (el Wio ya tiene las 4 pantallas pixel art en `arduino/wio_terminal`).
+6. Si la precisión queda corta: filtro de calidad (distancia entre ojos, score del mesh), varias muestras por persona, o int16 en activaciones.
+7. Regenerar `Proyecto_Reconocimiento_Facial.pdf` con este estado.

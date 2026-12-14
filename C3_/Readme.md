@@ -8,6 +8,7 @@ la MobileFaceNet int8 compilada con Vela, que corre en la NPU y devuelve un vect
     -> 112x112 -> Y replicado a 3 canales -> NPU -> vector int8[512] -> JSON "embedding"
 
 Sin alineación con landmarks: es la línea base. C3b mide cuánto cuesta eso.
+**Actualización (15 dic):** la alineación y los eventos más chicos están en los parches C3c y C3d (secciones 8 y 9 al final).
 La malla facial y el iris siguen corriendo como antes (así el JSON conserva su forma).
 
 ## Qué está verificado y qué no
@@ -84,3 +85,37 @@ tick medio del embedding en ciclos de CPU.
     python device_embeddings.py evaluate
 
 Varía el ángulo y la distancia mientras captura. Compara con `05_evaluate.py` de la etapa A.
+
+## 8. C3c: cara alineada con el face mesh (`Apply_c3c.py`)
+
+Alinea la cara con 5 puntos del face mesh (ojos, nariz, boca) antes del embedding. En Python (float32, 4 personas) subió el
+TPR@FAR=1 % de 0.23 a 0.76. Requiere C3a v2 ya aplicado. Solo toca `cvapp_fd_fm.cpp`.
+
+    # WSL
+    cp "/mnt/c/Users/Efrain/Documents/Casptone/Wio terminal/C3_/Apply_c3c.py" ~/
+    python3 ~/Apply_c3c.py --sdk ~/Seeed_Grove_Vision_AI_Module_V2
+    cd "/mnt/c/Users/Efrain/Documents/Casptone/Wio terminal/C2_" && ./build_fd_fm.sh
+    # copiar output.img a C:\himax\...\we2_image_gen_local\output_case1_sec_wlcsp\ (como en el paso 3)
+
+    # Windows
+    python flash_fd_fm.py COM7 --sdk C:\himax\Seeed_Grove_Vision_AI_Module_V2 --firmware-only
+
+Arranque esperado: `EMB: modelo listo C3c (...)`. Para deshacer: `--revert` y recompilar.
+Si el embedding sale con `valid=0` casi siempre: score del mesh < 0.35, distancia entre ojos fuera de 18–150 px o caja cuadrada exacta.
+Sola, esta versión se reinició por watchdog cada 3 a 21 eventos (ver C3d).
+
+## 9. C3d: eventos sin los 468 puntos del mesh (`Apply_c3d.py`)
+
+Quita los 468 puntos del evento (y el struct que los construye). Resultado: eventos de 3–7 KB en vez de 13–16 KB y
+**sin reinicios en una prueba de 7 min 25 s** (2118 eventos, 557 con embedding válido). Requiere C3c aplicado.
+
+    python3 ~/Apply_c3d.py --sdk ~/Seeed_Grove_Vision_AI_Module_V2     # luego build, copiar y --firmware-only como arriba
+
+Arranque esperado: `EMB: modelo listo C3d (...)`. Deshacer: `--revert`. Interruptor `EMB_SEND_MESH` (0 por defecto) para volver a enviar los puntos.
+Con C3d `collect` ya no guarda puntos (no hacen falta); `Device_embeddings.py realign` solo sirve con datos recolectados antes.
+
+### Qué falta
+
+- Recolectar con C3d a ≥ 5 personas (`collect COM7 <nombre> --count 30`) y correr `evaluate` para fijar el umbral.
+- Los parches C3c y C3d se probaron sobre una copia del código del SDK (aplicar, revertir, función de C contra Python);
+  la compilación y la prueba en el Grove las hizo el equipo con el toolchain de Arm.
