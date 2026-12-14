@@ -1,0 +1,34 @@
+105:void pinmux_init();
+112:void spi_m_pinmux_cfg(SCU_PINMUX_CFG_T *pinmux_cfg)
+114:	pinmux_cfg->pin_pb2 = SCU_PB2_PINMUX_SPI_M_DO_1;        /*!< pin PB2*/
+115:	pinmux_cfg->pin_pb3 = SCU_PB3_PINMUX_SPI_M_DI_1;        /*!< pin PB3*/
+116:	pinmux_cfg->pin_pb4 = SCU_PB4_PINMUX_SPI_M_SCLK_1;      /*!< pin PB4*/
+117:	pinmux_cfg->pin_pb11 = SCU_PB11_PINMUX_SPI_M_CS;        /*!< pin PB11*/
+121:void spi_m_pinmux_cfg(SCU_PINMUX_CFG_T *pinmux_cfg)
+123:	pinmux_cfg->pin_pb2 = SCU_PB2_PINMUX_SPI_M_DO_1;        /*!< pin PB2*/
+124:	pinmux_cfg->pin_pb3 = SCU_PB3_PINMUX_SPI_M_DI_1;        /*!< pin PB3*/
+125:	pinmux_cfg->pin_pb4 = SCU_PB4_PINMUX_SPI_M_SCLK_1;      /*!< pin PB4*/
+126:	pinmux_cfg->pin_pb5 = SCU_PB5_PINMUX_SPI_M_CS_1;        /*!< pin PB5*/
+132:void pinmux_init()
+134:	SCU_PINMUX_CFG_T pinmux_cfg;
+136:	hx_drv_scu_get_all_pinmux_cfg(&pinmux_cfg);
+139:	spi_m_pinmux_cfg(&pinmux_cfg);
+141:	hx_drv_scu_set_all_pinmux_cfg(&pinmux_cfg, 1);
+396:			set_mipi_csirx_disable();
+442:			set_mipi_csirx_enable();
+459:			set_mipi_csirx_enable();
+490:			set_mipi_csirx_enable();
+632:    cisdp_sensor_start();
+643:int app_main(void) {
+661:    pinmux_init();
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.mk:1:override SCENARIO_APP_SUPPORT_LIST := $(APP_TYPE)
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.mk:20:# LIB_SEL = pwrmgmt sensordp tflmtag2209_u55tag2205 spi_ptl spi_eeprom hxevent img_proc
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.mk:21:LIB_SEL = pwrmgmt sensordp tflmtag2412_u55tag2411 spi_ptl spi_eeprom hxevent img_proc
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.mk:52:override LINKER_SCRIPT_FILE := $(SCENARIO_APP_ROOT)/$(APP_TYPE)/tflm_fd_fm.sct
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.mk:54:override LINKER_SCRIPT_FILE := $(SCENARIO_APP_ROOT)/$(APP_TYPE)/tflm_fd_fm.ld
+makefile:99:LIB_CMSIS_NN_ENALBE = 1
+makefile:102:LIB_CMSIS_NN_VERSION = 7_0_0
+makefile:108:LIB_CV_PREBUILT = 0
+makefile:114:LIB_AUDIOALGO_PREBUILT = 0
+makefile:135:# allon_sensor_tflm_cmsis_nn (LIB_CMSIS_NN_ENALBE = 1)
+makefile:158:APP_TYPE = tflm_fd_fm

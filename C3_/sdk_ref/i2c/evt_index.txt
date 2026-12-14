@@ -1,0 +1,44 @@
+app/scenario_app/event_handler/event_handler.c:27:#include "evt_i2ccomm.h"
+app/scenario_app/event_handler/event_handler.c:33:#include "evt_i2ccomm.h"
+app/scenario_app/event_handler/event_handler.c:118:    evt_i2ccomm_init(USE_DW_IIC_SLV_0);
+app/scenario_app/event_handler/event_handler.c:119:    hx_event_create(&g_event[EVT_INDEX_I2CS_0_RX]);
+app/scenario_app/event_handler/event_handler.c:121:    if(g_event[EVT_INDEX_I2CS_0_RX] == EVT_INDEX_MAX){
+app/scenario_app/event_handler/event_handler.c:122:        dbg_printf(DBG_LESS_INFO,"Fail to allocate event for EVT_INDEX_I2CS_0_RX\n");
+app/scenario_app/event_handler/event_handler.c:124:        hx_event_set_callback(g_event[EVT_INDEX_I2CS_0_RX], evt_i2ccomm_0_rx_cb);
+app/scenario_app/event_handler/event_handler.c:125:        hx_event_set_priority(g_event[EVT_INDEX_I2CS_0_RX], EVT_PRIORITY_HIGHEST);
+app/scenario_app/event_handler/event_handler.c:128:    hx_event_create(&g_event[EVT_INDEX_I2CS_0_TX]);
+app/scenario_app/event_handler/event_handler.c:129:    if(g_event[EVT_INDEX_I2CS_0_TX] == EVT_INDEX_MAX){
+app/scenario_app/event_handler/event_handler.c:130:        dbg_printf(DBG_LESS_INFO,"Fail to allocate event for EVT_INDEX_I2CS_0_TX\n");
+app/scenario_app/event_handler/event_handler.c:132:        hx_event_set_callback(g_event[EVT_INDEX_I2CS_0_TX], evt_i2ccomm_0_tx_cb);
+app/scenario_app/event_handler/event_handler.c:133:        hx_event_set_priority(g_event[EVT_INDEX_I2CS_0_TX], EVT_PRIORITY_HIGHEST);
+app/scenario_app/event_handler/event_handler.c:136:    hx_event_create(&g_event[EVT_INDEX_I2CS_0_ERR]);
+app/scenario_app/event_handler/event_handler.c:137:    if(g_event[EVT_INDEX_I2CS_0_ERR] == EVT_INDEX_MAX){
+app/scenario_app/event_handler/event_handler.c:138:        dbg_printf(DBG_LESS_INFO,"Fail to allocate event for EVT_INDEX_I2CS_0_ERR\n");
+app/scenario_app/event_handler/event_handler.c:140:        hx_event_set_callback(g_event[EVT_INDEX_I2CS_0_ERR], evt_i2ccomm_0_err_cb);
+app/scenario_app/event_handler/event_handler.c:141:        hx_event_set_priority(g_event[EVT_INDEX_I2CS_0_ERR], EVT_PRIORITY_HIGHEST);
+app/scenario_app/event_handler/event_handler.c:146:    evt_i2ccomm_init(USE_DW_IIC_SLV_1);
+app/scenario_app/event_handler/event_handler.c:148:    hx_event_create(&g_event[EVT_INDEX_I2CS_1_RX]);
+app/scenario_app/event_handler/event_handler.c:149:    if(g_event[EVT_INDEX_I2CS_1_RX] == EVT_INDEX_MAX){
+app/scenario_app/event_handler/event_handler.c:150:        dbg_printf(DBG_LESS_INFO,"Fail to allocate event for EVT_INDEX_I2CS_1_RX\n");
+app/scenario_app/event_handler/event_handler.c:152:        hx_event_set_callback(g_event[EVT_INDEX_I2CS_1_RX], evt_i2ccomm_1_rx_cb);
+app/scenario_app/event_handler/event_handler.c:153:        hx_event_set_priority(g_event[EVT_INDEX_I2CS_1_RX], EVT_PRIORITY_HIGHEST);
+app/scenario_app/event_handler/event_handler.c:156:    hx_event_create(&g_event[EVT_INDEX_I2CS_1_TX]);
+app/scenario_app/event_handler/event_handler.c:157:    if(g_event[EVT_INDEX_I2CS_1_TX] == EVT_INDEX_MAX){
+app/scenario_app/event_handler/event_handler.c:158:        dbg_printf(DBG_LESS_INFO,"Fail to allocate event for EVT_INDEX_I2CS_1_TX\n");
+app/scenario_app/event_handler/event_handler.c:160:        hx_event_set_callback(g_event[EVT_INDEX_I2CS_1_TX], evt_i2ccomm_1_tx_cb);
+app/scenario_app/event_handler/event_handler.c:161:        hx_event_set_priority(g_event[EVT_INDEX_I2CS_1_TX], EVT_PRIORITY_HIGHEST);
+app/scenario_app/event_handler/event_handler.c:164:    hx_event_create(&g_event[EVT_INDEX_I2CS_1_ERR]);
+app/scenario_app/event_handler/event_handler.c:165:    if(g_event[EVT_INDEX_I2CS_1_ERR] == EVT_INDEX_MAX){
+app/scenario_app/event_handler/event_handler.c:166:        dbg_printf(DBG_LESS_INFO,"Fail to allocate event for EVT_INDEX_I2CS_1_ERR\n");
+app/scenario_app/event_handler/event_handler.c:168:        hx_event_set_callback(g_event[EVT_INDEX_I2CS_1_ERR], evt_i2ccomm_1_err_cb);
+app/scenario_app/event_handler/event_handler.c:169:        hx_event_set_priority(g_event[EVT_INDEX_I2CS_1_ERR], EVT_PRIORITY_HIGHEST);
+app/scenario_app/event_handler/event_handler_evt.h:35:    EVT_INDEX_I2CS_0_RX,
+app/scenario_app/event_handler/event_handler_evt.h:36:    EVT_INDEX_I2CS_0_TX,
+app/scenario_app/event_handler/event_handler_evt.h:37:    EVT_INDEX_I2CS_0_ERR,
+app/scenario_app/event_handler/event_handler_evt.h:40:    EVT_INDEX_I2CS_1_RX,
+app/scenario_app/event_handler/event_handler_evt.h:41:    EVT_INDEX_I2CS_1_TX,
+app/scenario_app/event_handler/event_handler_evt.h:42:    EVT_INDEX_I2CS_1_ERR,
+./board/epii_evb/platform_driver_init.h:80:#ifdef IP_iic
+./device/inc/WE2_device_addr.h:700:#ifdef IP_INST_IIC_SLAVE0
+./device/inc/WE2_device_addr.h:722:#ifdef IP_INST_IIC_SLAVE0
+./device/inc/WE2_device_addr.h:735:#ifdef IP_INST_IIC_SLAVE0

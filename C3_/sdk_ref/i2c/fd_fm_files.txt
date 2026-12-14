@@ -1,0 +1,68 @@
+cis_sensor
+common_config.h
+common_config.h.c3a.orig
+cvapp_fd_fm.cpp
+cvapp_fd_fm.cpp.c3a.orig
+cvapp_fd_fm.cpp.c3c.orig
+cvapp_fd_fm.cpp.c3d.orig
+cvapp_fd_fm.h
+cvapp_fd_fm.h.c3a.orig
+drv_user_defined.mk
+hardfault_handler.c
+memory_manage.c
+memory_manage.h
+pose_processing.c
+pose_processing.h
+README.md
+send_result.cpp
+send_result.cpp.c3a.orig
+send_result.h
+send_result.h.c3a.orig
+tflm_fd_fm.c
+tflm_fd_fm.c.c3a.orig
+tflm_fd_fm.h
+tflm_fd_fm.ld
+tflm_fd_fm.mk
+tflm_fd_fm.sct
+yolo_postprocessing.cc
+yolo_postprocessing.h
+cvapp_fd_fm.cpp:35:#include "xprintf.h"
+cvapp_fd_fm.cpp:287:	xprintf("is_post_processing_initialized = true\n");
+cvapp_fd_fm.cpp:289:	xprintf("input_w:%d,input_h:%d,num_classes:%d,num_branch:%d,branchs:%x\n",net.input_w,net.input_h,net.num_classes,net.num_branch,net.branchs);
+cvapp_fd_fm.cpp:290:	xprintf("[branch2]resolution:%d\n",net.branchs[1].resolution,net.branchs[1].num_box);
+cvapp_fd_fm.cpp:291:	xprintf("[branch]addr:%x:%x\n",net.branchs[0],net.branchs[1]);
+cvapp_fd_fm.cpp:307:	dbg_printf(DBG_LESS_INFO,"box:%d\n",nboxes);
+cvapp_fd_fm.cpp:356:				xprintf("{%d \"bbox\":[%d, %d, %d, %d], \"score\":%d},\n", j, (int)(bx), (int)(by), (int)(bw), (int)(bh), (int)(it->prob[j]*100));
+cvapp_fd_fm.cpp:357:				xprintf("xmin: %d, ymin:%d, xmax: %d, ymax: %d\n",(int)(bx), (int)(by), (int)(bx+bw), (int)(by+bh));
+cvapp_fd_fm.cpp:370:		xprintf("alg_result->num_tracked_human_targets: %d\r\n",alg_result->num_tracked_human_targets);
+cvapp_fd_fm.cpp:473:		printf("yaw: %f\r\n", algoresult_fm->face_angle.yaw);
+cvapp_fd_fm.cpp:474:		printf("pitch: %f\r\n",algoresult_fm->face_angle.pitch);
+cvapp_fd_fm.cpp:475:		printf("roll: %f\r\n",algoresult_fm->face_angle.roll);
+cvapp_fd_fm.cpp:584:		printf("MAR: %f\r\n",algoresult_fm->face_angle.MAR);
+cvapp_fd_fm.cpp:585:		printf("REAR: %f\r\n",algoresult_fm->face_angle.REAR);
+cvapp_fd_fm.cpp:586:		printf("LEAR: %f\r\n",algoresult_fm->face_angle.LEAR);
+cvapp_fd_fm.cpp:599:		xprintf("right eye \n");
+cvapp_fd_fm.cpp:611:		xprintf("left eye \n");
+cvapp_fd_fm.cpp:640:	xprintf("bbox->width: %d bbox->height: %d\r\n",bbox->width,bbox->height);
+cvapp_fd_fm.cpp:641:	xprintf("algoresult_fm->face_bbox[0].width: %d  algoresult_fm->face_bbox[0].height: %d \r\n",algoresult_fm->face_bbox[0].width,  algoresult_fm->face_bbox[0].height);
+cvapp_fd_fm.cpp:957:		// printf("[c/3][c%3] [%d][%d]\r\n",c/3,c%3);
+cvapp_fd_fm.cpp:971:					printf("value: %d\r\n",value);
+cvapp_fd_fm.cpp:972:					printf("outputTensor_2_zeropoint: %d\r\n",outputTensor_2_zeropoint);
+cvapp_fd_fm.cpp:973:					printf("outputTensor_2_scale: %f\r\n",outputTensor_2_scale);
+cvapp_fd_fm.cpp:974:					printf("output1: %f\r\n",deq_value);
+cvapp_fd_fm.cpp:979:					printf("sigmoidf output1: %f\r\n",sigmoid_out2);
+cvapp_fd_fm.cpp:1031:    	xprintf("failed to initalise Ethos-U device\n");
+cvapp_fd_fm.cpp:1035:    xprintf("Ethos-U55 device initialised\n");
+cvapp_fd_fm.cpp:1230:		xprintf(
+cvapp_fd_fm.cpp:1237:		xprintf("FD model's schema version %d\n", model->version());
+cvapp_fd_fm.cpp:1240:		xprintf(
+cvapp_fd_fm.cpp:1247:		xprintf("FM model's schema version %d\n", FM_model->version());
+cvapp_fd_fm.cpp:1250:		xprintf(
+cvapp_fd_fm.cpp:1257:		xprintf("IL model's schema version %d\n", IL_model->version());
+cvapp_fd_fm.cpp:1264:			xprintf("Failed to add Arm NPU support to op resolver.");
+cvapp_fd_fm.cpp:1268:			xprintf("Failed to add Padding support to op resolver.");
+cvapp_fd_fm.cpp:1313:			xprintf("EMB: no hay modelo TFLite en 0x%x; embeddings desactivados\n", emb_model_addr);
+cvapp_fd_fm.cpp:1317:				xprintf("EMB: version de esquema %d no soportada\n", (int)EMB_model->version());
+cvapp_fd_fm.cpp:1325:					xprintf("EMB: AllocateTensors fallo (arena insuficiente?)\n");
+cvapp_fd_fm.cpp:1331:						xprintf("EMB: tipo o tamano de tensores inesperado (in %d B, out %d B)\n",
+cvapp_fd_fm.cpp:1348:						xprintf("EMB: modelo listo C3d (in scale=%d e-6, zp=%d | out scale=%d e-6, zp=%d)\n",

@@ -1,0 +1,2 @@
+./prebuilt_libs/arm/lib_i2c_comm.a
+./prebuilt_libs/gnu/lib_i2c_comm.a

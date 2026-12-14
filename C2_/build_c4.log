@@ -1,0 +1,445 @@
+Toolchain: arm-none-eabi-gcc (Arm GNU Toolchain 13.2.rel1 (Build arm-13.7)) 13.2.1 20231009
+158:APP_TYPE = tflm_fd_fm
+Compiling             :  app/scenario_app/tflm_fd_fm/emb_i2c.c
+arm-none-eabi-gcc -mthumb -mcpu=cortex-m55  -DARMCM55 -mfloat-abi=hard -c -ffunction-sections -fdata-sections -Wall   -fstack-usage -flax-vector-conversions -specs=nano.specs -mcmse      -O2 -g -DARM_MATH_DSP -DARM_MATH_LOOPUNROLL -DARM_MATH_MVEI -DCM55_BIG -DCMSIS_NN -DCOREV_0P9V -DDBG_MORE -DDEBUG -DEPII_EVB -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_LOG_SEVERITY=ETHOSU_LOG_WARN -DETHOS_U -DEVT_DATAPATH -DHM_COMMON -DIC_PACKAGE_WLCSP65 -DIC_VERSION=30 -DIP_2x2 -DIP_5x5 -DIP_INST_ADCC -DIP_INST_ADCC_HV -DIP_INST_AON_GPIO -DIP_INST_DMA0 -DIP_INST_DMA1 -DIP_INST_DMA2 -DIP_INST_DMA3 -DIP_INST_GPIO_G0 -DIP_INST_GPIO_G1 -DIP_INST_GPIO_G2 -DIP_INST_GPIO_G3 -DIP_INST_I2S_HOST -DIP_INST_I2S_SLAVE -DIP_INST_IIC_HOST -DIP_INST_IIC_HOST_MIPI -DIP_INST_IIC_HOST_SENSOR -DIP_INST_IIIC_SLAVE0 -DIP_INST_IIIC_SLAVE1 -DIP_INST_OSPI_HOST -DIP_INST_PWM0 -DIP_INST_PWM1 -DIP_INST_PWM2 -DIP_INST_QSPI_HOST -DIP_INST_RTC0 -DIP_INST_RTC1 -DIP_INST_RTC2 -DIP_INST_SB_GPIO -DIP_INST_SSPI_HOST -DIP_INST_SSPI_SLAVE -DIP_INST_TIMER0 -DIP_INST_TIMER1 -DIP_INST_TIMER2 -DIP_INST_TIMER3 -DIP_INST_TIMER4 -DIP_INST_TIMER5 -DIP_INST_TIMER6 -DIP_INST_TIMER7 -DIP_INST_TIMER8 -DIP_INST_UART0 -DIP_INST_UART1 -DIP_INST_UART2 -DIP_INST_WDT0 -DIP_INST_WDT1 -DIP_adcc -DIP_adcc_hv -DIP_cdm -DIP_csirx -DIP_csitx -DIP_dma -DIP_dp -DIP_edm -DIP_gpio -DIP_hxautoi2c_mst -DIP_i2s -DIP_i3c_mst -DIP_i3c_slv -DIP_iic -DIP_inp -DIP_inp1bitparser -DIP_inpovparser -DIP_isp -DIP_jpeg -DIP_mb -DIP_mpc -DIP_pdm -DIP_pmu -DIP_ppc -DIP_pwm -DIP_rtc -DIP_scu -DIP_sensorctrl -DIP_spi -DIP_swreg_aon -DIP_swreg_lsc -DIP_timer -DIP_tpg -DIP_u55 -DIP_uart -DIP_vad -DIP_watchdog -DIP_xdma -DLIB_CMSIS_NN -DLIB_COMMON -DLIB_EVENT -DLIB_IMG_PROC -DLIB_PWRMGMT -DLIB_QSPI_EEPROM -DLIB_SENSORDP -DLIB_SPI_EEPROM -DLIB_SPI_PTL -DSPI_EEPROM_USE_WB_25Q128JW_INST_ -DTFLM2412_U55TAG2411 -DTFLM_FD_FM -DTF_LITE_MCU_DEBUG_LOG -DTF_LITE_STATIC_MEMORY -DTRUSTZONE -DTRUSTZONE_CFG -DTRUSTZONE_SEC -DTRUSTZONE_SEC_ONLY -DUART_SEND_ALOGO_RESEULT -D__GNU__ -D__NEWLIB__ -Daudvidpre_ret_pll400_timer1 -Dseeed -I./CMSIS -I./CMSIS/Driver/Include -I./app -I./app/scenario_app -I./app/scenario_app/event_handler -I./app/scenario_app/event_handler/evt_datapath -I./app/scenario_app/tflm_fd_fm -I./app/scenario_app/tflm_fd_fm/cis_sensor/cis_ov5647 -I./board -I./board/epii_evb -I./board/epii_evb/config -I./customer/sec_inc/seeed -I./device -I./device/clib -I./device/inc -I./drivers -I./drivers/2x2 -I./drivers/5x5 -I./drivers/adcc -I./drivers/adcc_hv -I./drivers/cdm -I./drivers/csirx -I./drivers/csitx -I./drivers/dma -I./drivers/dp -I./drivers/edm -I./drivers/gpio -I./drivers/hxautoi2c_mst -I./drivers/i2s -I./drivers/i3c_mst -I./drivers/i3c_slv -I./drivers/iic -I./drivers/inc -I./drivers/inp -I./drivers/inp1bitparser -I./drivers/inpovparser -I./drivers/isp -I./drivers/jpeg -I./drivers/mb -I./drivers/mpc -I./drivers/pdm -I./drivers/pmu -I./drivers/ppc -I./drivers/pwm -I./drivers/rtc -I./drivers/scu -I./drivers/seconly_inc -I./drivers/sensorctrl -I./drivers/spi -I./drivers/swreg_aon -I./drivers/swreg_lsc -I./drivers/timer -I./drivers/tpg -I./drivers/u55 -I./drivers/uart -I./drivers/vad -I./drivers/watchdog -I./drivers/xdma -I./external -I./external/cis/ -I./external/cis/hm_common -I./external/inc -I./interface -I./library/cmsis_nn/cmsis_nn_7_0_0 -I./library/cmsis_nn/cmsis_nn_7_0_0/Include -I./library/cmsis_nn/cmsis_nn_7_0_0/Include/Internal -I./library/common -I./library/hxevent -I./library/img_proc -I./library/inference/tflmtag2412_u55tag2411 -I./library/inference/tflmtag2412_u55tag2411/tensorflow -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/c -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/core/api -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/kernels -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/kernels/internal -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/kernels/internal/reference -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/micro -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/micro/kernels -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/micro/tflite_bridge -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/schema -I./library/inference/tflmtag2412_u55tag2411/third_party -I./library/inference/tflmtag2412_u55tag2411/third_party/ethos_u_core_driver/include -I./library/inference/tflmtag2412_u55tag2411/third_party/flatbuffers/include -I./library/inference/tflmtag2412_u55tag2411/third_party/gemmlowp -I./library/inference/tflmtag2412_u55tag2411/third_party/ruy -I./library/pwrmgmt -I./library/pwrmgmt/seconly_inc -I./library/sensordp/inc -I./library/sensordp/internal_inc -I./library/spi_eeprom -I./library/spi_eeprom/eeprom_param -I./library/spi_ptl -I./trustzone/tz_cfg -fmacro-prefix-map="../obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/"=. -MMD -MP -MF"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/emb_i2c.d" -MT"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/emb_i2c.o" -MT"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/emb_i2c.d" -std=gnu11 -o "obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/emb_i2c.o" "app/scenario_app/tflm_fd_fm/emb_i2c.c"
+Compiling             :  app/scenario_app/tflm_fd_fm/tflm_fd_fm.c
+arm-none-eabi-gcc -mthumb -mcpu=cortex-m55  -DARMCM55 -mfloat-abi=hard -c -ffunction-sections -fdata-sections -Wall   -fstack-usage -flax-vector-conversions -specs=nano.specs -mcmse      -O2 -g -DARM_MATH_DSP -DARM_MATH_LOOPUNROLL -DARM_MATH_MVEI -DCM55_BIG -DCMSIS_NN -DCOREV_0P9V -DDBG_MORE -DDEBUG -DEPII_EVB -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_LOG_SEVERITY=ETHOSU_LOG_WARN -DETHOS_U -DEVT_DATAPATH -DHM_COMMON -DIC_PACKAGE_WLCSP65 -DIC_VERSION=30 -DIP_2x2 -DIP_5x5 -DIP_INST_ADCC -DIP_INST_ADCC_HV -DIP_INST_AON_GPIO -DIP_INST_DMA0 -DIP_INST_DMA1 -DIP_INST_DMA2 -DIP_INST_DMA3 -DIP_INST_GPIO_G0 -DIP_INST_GPIO_G1 -DIP_INST_GPIO_G2 -DIP_INST_GPIO_G3 -DIP_INST_I2S_HOST -DIP_INST_I2S_SLAVE -DIP_INST_IIC_HOST -DIP_INST_IIC_HOST_MIPI -DIP_INST_IIC_HOST_SENSOR -DIP_INST_IIIC_SLAVE0 -DIP_INST_IIIC_SLAVE1 -DIP_INST_OSPI_HOST -DIP_INST_PWM0 -DIP_INST_PWM1 -DIP_INST_PWM2 -DIP_INST_QSPI_HOST -DIP_INST_RTC0 -DIP_INST_RTC1 -DIP_INST_RTC2 -DIP_INST_SB_GPIO -DIP_INST_SSPI_HOST -DIP_INST_SSPI_SLAVE -DIP_INST_TIMER0 -DIP_INST_TIMER1 -DIP_INST_TIMER2 -DIP_INST_TIMER3 -DIP_INST_TIMER4 -DIP_INST_TIMER5 -DIP_INST_TIMER6 -DIP_INST_TIMER7 -DIP_INST_TIMER8 -DIP_INST_UART0 -DIP_INST_UART1 -DIP_INST_UART2 -DIP_INST_WDT0 -DIP_INST_WDT1 -DIP_adcc -DIP_adcc_hv -DIP_cdm -DIP_csirx -DIP_csitx -DIP_dma -DIP_dp -DIP_edm -DIP_gpio -DIP_hxautoi2c_mst -DIP_i2s -DIP_i3c_mst -DIP_i3c_slv -DIP_iic -DIP_inp -DIP_inp1bitparser -DIP_inpovparser -DIP_isp -DIP_jpeg -DIP_mb -DIP_mpc -DIP_pdm -DIP_pmu -DIP_ppc -DIP_pwm -DIP_rtc -DIP_scu -DIP_sensorctrl -DIP_spi -DIP_swreg_aon -DIP_swreg_lsc -DIP_timer -DIP_tpg -DIP_u55 -DIP_uart -DIP_vad -DIP_watchdog -DIP_xdma -DLIB_CMSIS_NN -DLIB_COMMON -DLIB_EVENT -DLIB_IMG_PROC -DLIB_PWRMGMT -DLIB_QSPI_EEPROM -DLIB_SENSORDP -DLIB_SPI_EEPROM -DLIB_SPI_PTL -DSPI_EEPROM_USE_WB_25Q128JW_INST_ -DTFLM2412_U55TAG2411 -DTFLM_FD_FM -DTF_LITE_MCU_DEBUG_LOG -DTF_LITE_STATIC_MEMORY -DTRUSTZONE -DTRUSTZONE_CFG -DTRUSTZONE_SEC -DTRUSTZONE_SEC_ONLY -DUART_SEND_ALOGO_RESEULT -D__GNU__ -D__NEWLIB__ -Daudvidpre_ret_pll400_timer1 -Dseeed -I./CMSIS -I./CMSIS/Driver/Include -I./app -I./app/scenario_app -I./app/scenario_app/event_handler -I./app/scenario_app/event_handler/evt_datapath -I./app/scenario_app/tflm_fd_fm -I./app/scenario_app/tflm_fd_fm/cis_sensor/cis_ov5647 -I./board -I./board/epii_evb -I./board/epii_evb/config -I./customer/sec_inc/seeed -I./device -I./device/clib -I./device/inc -I./drivers -I./drivers/2x2 -I./drivers/5x5 -I./drivers/adcc -I./drivers/adcc_hv -I./drivers/cdm -I./drivers/csirx -I./drivers/csitx -I./drivers/dma -I./drivers/dp -I./drivers/edm -I./drivers/gpio -I./drivers/hxautoi2c_mst -I./drivers/i2s -I./drivers/i3c_mst -I./drivers/i3c_slv -I./drivers/iic -I./drivers/inc -I./drivers/inp -I./drivers/inp1bitparser -I./drivers/inpovparser -I./drivers/isp -I./drivers/jpeg -I./drivers/mb -I./drivers/mpc -I./drivers/pdm -I./drivers/pmu -I./drivers/ppc -I./drivers/pwm -I./drivers/rtc -I./drivers/scu -I./drivers/seconly_inc -I./drivers/sensorctrl -I./drivers/spi -I./drivers/swreg_aon -I./drivers/swreg_lsc -I./drivers/timer -I./drivers/tpg -I./drivers/u55 -I./drivers/uart -I./drivers/vad -I./drivers/watchdog -I./drivers/xdma -I./external -I./external/cis/ -I./external/cis/hm_common -I./external/inc -I./interface -I./library/cmsis_nn/cmsis_nn_7_0_0 -I./library/cmsis_nn/cmsis_nn_7_0_0/Include -I./library/cmsis_nn/cmsis_nn_7_0_0/Include/Internal -I./library/common -I./library/hxevent -I./library/img_proc -I./library/inference/tflmtag2412_u55tag2411 -I./library/inference/tflmtag2412_u55tag2411/tensorflow -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/c -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/core/api -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/kernels -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/kernels/internal -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/kernels/internal/reference -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/micro -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/micro/kernels -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/micro/tflite_bridge -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/schema -I./library/inference/tflmtag2412_u55tag2411/third_party -I./library/inference/tflmtag2412_u55tag2411/third_party/ethos_u_core_driver/include -I./library/inference/tflmtag2412_u55tag2411/third_party/flatbuffers/include -I./library/inference/tflmtag2412_u55tag2411/third_party/gemmlowp -I./library/inference/tflmtag2412_u55tag2411/third_party/ruy -I./library/pwrmgmt -I./library/pwrmgmt/seconly_inc -I./library/sensordp/inc -I./library/sensordp/internal_inc -I./library/spi_eeprom -I./library/spi_eeprom/eeprom_param -I./library/spi_ptl -I./trustzone/tz_cfg -fmacro-prefix-map="../obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/"=. -MMD -MP -MF"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/tflm_fd_fm.d" -MT"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/tflm_fd_fm.o" -MT"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/tflm_fd_fm.d" -std=gnu11 -o "obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/tflm_fd_fm.o" "app/scenario_app/tflm_fd_fm/tflm_fd_fm.c"
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.c:82: warning: "DBG_APP_LOG" redefined
+   82 | #define DBG_APP_LOG             (0)
+      | 
+In file included from app/scenario_app/tflm_fd_fm/tflm_fd_fm.c:68:
+app/scenario_app/tflm_fd_fm/common_config.h:16: note: this is the location of the previous definition
+   16 | #define DBG_APP_LOG 0
+      | 
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.c: In function 'dp_app_cv_fd_fm_eventhdl_cb':
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.c:309:26: warning: unused variable 'version' [-Wunused-variable]
+  309 |         uint32_t chipid, version;
+      |                          ^~~~~~~
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.c:309:18: warning: unused variable 'chipid' [-Wunused-variable]
+  309 |         uint32_t chipid, version;
+      |                  ^~~~~~
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.c:308:17: warning: variable 'read_status' set but not used [-Wunused-but-set-variable]
+  308 |         int32_t read_status;
+      |                 ^~~~~~~~~~~
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.c: At top level:
+app/scenario_app/tflm_fd_fm/tflm_fd_fm.c:97:17: warning: 'g_use_case' defined but not used [-Wunused-variable]
+   97 | static uint32_t g_use_case;
+      |                 ^~~~~~~~~~
+Compiling             :  app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp
+arm-none-eabi-g++ -mthumb -mcpu=cortex-m55  -DARMCM55 -mfloat-abi=hard -c -ffunction-sections -fdata-sections -Wall    -fstack-usage -flax-vector-conversions -specs=nano.specs  -mcmse  -O2 -g -DARM_MATH_DSP -DARM_MATH_LOOPUNROLL -DARM_MATH_MVEI -DCM55_BIG -DCMSIS_NN -DCOREV_0P9V -DDBG_MORE -DDEBUG -DEPII_EVB -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_LOG_SEVERITY=ETHOSU_LOG_WARN -DETHOS_U -DEVT_DATAPATH -DHM_COMMON -DIC_PACKAGE_WLCSP65 -DIC_VERSION=30 -DIP_2x2 -DIP_5x5 -DIP_INST_ADCC -DIP_INST_ADCC_HV -DIP_INST_AON_GPIO -DIP_INST_DMA0 -DIP_INST_DMA1 -DIP_INST_DMA2 -DIP_INST_DMA3 -DIP_INST_GPIO_G0 -DIP_INST_GPIO_G1 -DIP_INST_GPIO_G2 -DIP_INST_GPIO_G3 -DIP_INST_I2S_HOST -DIP_INST_I2S_SLAVE -DIP_INST_IIC_HOST -DIP_INST_IIC_HOST_MIPI -DIP_INST_IIC_HOST_SENSOR -DIP_INST_IIIC_SLAVE0 -DIP_INST_IIIC_SLAVE1 -DIP_INST_OSPI_HOST -DIP_INST_PWM0 -DIP_INST_PWM1 -DIP_INST_PWM2 -DIP_INST_QSPI_HOST -DIP_INST_RTC0 -DIP_INST_RTC1 -DIP_INST_RTC2 -DIP_INST_SB_GPIO -DIP_INST_SSPI_HOST -DIP_INST_SSPI_SLAVE -DIP_INST_TIMER0 -DIP_INST_TIMER1 -DIP_INST_TIMER2 -DIP_INST_TIMER3 -DIP_INST_TIMER4 -DIP_INST_TIMER5 -DIP_INST_TIMER6 -DIP_INST_TIMER7 -DIP_INST_TIMER8 -DIP_INST_UART0 -DIP_INST_UART1 -DIP_INST_UART2 -DIP_INST_WDT0 -DIP_INST_WDT1 -DIP_adcc -DIP_adcc_hv -DIP_cdm -DIP_csirx -DIP_csitx -DIP_dma -DIP_dp -DIP_edm -DIP_gpio -DIP_hxautoi2c_mst -DIP_i2s -DIP_i3c_mst -DIP_i3c_slv -DIP_iic -DIP_inp -DIP_inp1bitparser -DIP_inpovparser -DIP_isp -DIP_jpeg -DIP_mb -DIP_mpc -DIP_pdm -DIP_pmu -DIP_ppc -DIP_pwm -DIP_rtc -DIP_scu -DIP_sensorctrl -DIP_spi -DIP_swreg_aon -DIP_swreg_lsc -DIP_timer -DIP_tpg -DIP_u55 -DIP_uart -DIP_vad -DIP_watchdog -DIP_xdma -DLIB_CMSIS_NN -DLIB_COMMON -DLIB_EVENT -DLIB_IMG_PROC -DLIB_PWRMGMT -DLIB_QSPI_EEPROM -DLIB_SENSORDP -DLIB_SPI_EEPROM -DLIB_SPI_PTL -DSPI_EEPROM_USE_WB_25Q128JW_INST_ -DTFLM2412_U55TAG2411 -DTFLM_FD_FM -DTF_LITE_MCU_DEBUG_LOG -DTF_LITE_STATIC_MEMORY -DTRUSTZONE -DTRUSTZONE_CFG -DTRUSTZONE_SEC -DTRUSTZONE_SEC_ONLY -DUART_SEND_ALOGO_RESEULT -D__GNU__ -D__NEWLIB__ -Daudvidpre_ret_pll400_timer1 -Dseeed -I./CMSIS -I./CMSIS/Driver/Include -I./app -I./app/scenario_app -I./app/scenario_app/event_handler -I./app/scenario_app/event_handler/evt_datapath -I./app/scenario_app/tflm_fd_fm -I./app/scenario_app/tflm_fd_fm/cis_sensor/cis_ov5647 -I./board -I./board/epii_evb -I./board/epii_evb/config -I./customer/sec_inc/seeed -I./device -I./device/clib -I./device/inc -I./drivers -I./drivers/2x2 -I./drivers/5x5 -I./drivers/adcc -I./drivers/adcc_hv -I./drivers/cdm -I./drivers/csirx -I./drivers/csitx -I./drivers/dma -I./drivers/dp -I./drivers/edm -I./drivers/gpio -I./drivers/hxautoi2c_mst -I./drivers/i2s -I./drivers/i3c_mst -I./drivers/i3c_slv -I./drivers/iic -I./drivers/inc -I./drivers/inp -I./drivers/inp1bitparser -I./drivers/inpovparser -I./drivers/isp -I./drivers/jpeg -I./drivers/mb -I./drivers/mpc -I./drivers/pdm -I./drivers/pmu -I./drivers/ppc -I./drivers/pwm -I./drivers/rtc -I./drivers/scu -I./drivers/seconly_inc -I./drivers/sensorctrl -I./drivers/spi -I./drivers/swreg_aon -I./drivers/swreg_lsc -I./drivers/timer -I./drivers/tpg -I./drivers/u55 -I./drivers/uart -I./drivers/vad -I./drivers/watchdog -I./drivers/xdma -I./external -I./external/cis/ -I./external/cis/hm_common -I./external/inc -I./interface -I./library/cmsis_nn/cmsis_nn_7_0_0 -I./library/cmsis_nn/cmsis_nn_7_0_0/Include -I./library/cmsis_nn/cmsis_nn_7_0_0/Include/Internal -I./library/common -I./library/hxevent -I./library/img_proc -I./library/inference/tflmtag2412_u55tag2411 -I./library/inference/tflmtag2412_u55tag2411/tensorflow -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/c -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/core/api -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/kernels -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/kernels/internal -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/kernels/internal/reference -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/micro -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/micro/kernels -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/micro/tflite_bridge -I./library/inference/tflmtag2412_u55tag2411/tensorflow/lite/schema -I./library/inference/tflmtag2412_u55tag2411/third_party -I./library/inference/tflmtag2412_u55tag2411/third_party/ethos_u_core_driver/include -I./library/inference/tflmtag2412_u55tag2411/third_party/flatbuffers/include -I./library/inference/tflmtag2412_u55tag2411/third_party/gemmlowp -I./library/inference/tflmtag2412_u55tag2411/third_party/ruy -I./library/pwrmgmt -I./library/pwrmgmt/seconly_inc -I./library/sensordp/inc -I./library/sensordp/internal_inc -I./library/spi_eeprom -I./library/spi_eeprom/eeprom_param -I./library/spi_ptl -I./trustzone/tz_cfg -fmacro-prefix-map="../obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/"=. -MMD -MP -MF"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/cvapp_fd_fm.d" -MT"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/cvapp_fd_fm.o" -MT"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/cvapp_fd_fm.d" -std=c++17 -fno-rtti -fno-exceptions -fno-threadsafe-statics -nostdlib -o "obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/app/scenario_app/tflm_fd_fm/cvapp_fd_fm.o" "app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp"
+app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp: In function 'void IL_post_proccessing(TfLiteTensor*, TfLiteTensor*, struct_fm_algoResult_with_fps*, struct_position*, int)':
+app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp:648:13: warning: unused variable 'outputTensor_1_size' [-Wunused-variable]
+  648 |         int outputTensor_1_size = outputTensor_1->bytes;
+      |             ^~~~~~~~~~~~~~~~~~~
+app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp:653:13: warning: unused variable 'outputTensor_2_size' [-Wunused-variable]
+  653 |         int outputTensor_2_size = outputTensor_2->bytes;
+      |             ^~~~~~~~~~~~~~~~~~~
+app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp: In function 'int cv_fd_fm_run(struct_algoResult*, struct_fm_algoResult_with_fps*)':
+app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp:1430:35: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'unsigned int'} [-Wsign-compare]
+ 1430 |                 for (int i = 0; i < fd_input->bytes; ++i) {
+      |                                 ~~^~~~~~~~~~~~~~~~~
+app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp: At global scope:
+app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp:247:13: warning: 'void BGRU3C_to_GRAY(uint8_t*, int8_t*, int32_t, int32_t)' defined but not used [-Wunused-function]
+  247 | static void BGRU3C_to_GRAY(uint8_t*in_image, int8_t*out_image,int32_t in_image_width, int32_t in_image_height)
+      |             ^~~~~~~~~~~~~~
+app/scenario_app/tflm_fd_fm/cvapp_fd_fm.cpp:205:13: warning: 'void BGRU3C_to_RGB24(uint8_t*, int8_t*, int32_t, int32_t)' defined but not used [-Wunused-function]
+  205 | static void BGRU3C_to_RGB24(uint8_t*in_image, int8_t*out_image,int32_t in_image_width, int32_t in_image_height)
+      |             ^~~~~~~~~~~~~~~
+Linking               :  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/EPII_CM55M_gnu_epii_evb_WLCSP65_s.elf
+arm-none-eabi-gcc -Wl,--no-warn-rwx-segments -DARM_MATH_DSP -DARM_MATH_LOOPUNROLL -DARM_MATH_MVEI -DCM55_BIG -DCMSIS_NN -DCOREV_0P9V -DDBG_MORE -DDEBUG -DEPII_EVB -DETHOSU55 -DETHOSU_ARCH=u55 -DETHOSU_LOG_SEVERITY=ETHOSU_LOG_WARN -DETHOS_U -DEVT_DATAPATH -DHM_COMMON -DIC_PACKAGE_WLCSP65 -DIC_VERSION=30 -DIP_2x2 -DIP_5x5 -DIP_INST_ADCC -DIP_INST_ADCC_HV -DIP_INST_AON_GPIO -DIP_INST_DMA0 -DIP_INST_DMA1 -DIP_INST_DMA2 -DIP_INST_DMA3 -DIP_INST_GPIO_G0 -DIP_INST_GPIO_G1 -DIP_INST_GPIO_G2 -DIP_INST_GPIO_G3 -DIP_INST_I2S_HOST -DIP_INST_I2S_SLAVE -DIP_INST_IIC_HOST -DIP_INST_IIC_HOST_MIPI -DIP_INST_IIC_HOST_SENSOR -DIP_INST_IIIC_SLAVE0 -DIP_INST_IIIC_SLAVE1 -DIP_INST_OSPI_HOST -DIP_INST_PWM0 -DIP_INST_PWM1 -DIP_INST_PWM2 -DIP_INST_QSPI_HOST -DIP_INST_RTC0 -DIP_INST_RTC1 -DIP_INST_RTC2 -DIP_INST_SB_GPIO -DIP_INST_SSPI_HOST -DIP_INST_SSPI_SLAVE -DIP_INST_TIMER0 -DIP_INST_TIMER1 -DIP_INST_TIMER2 -DIP_INST_TIMER3 -DIP_INST_TIMER4 -DIP_INST_TIMER5 -DIP_INST_TIMER6 -DIP_INST_TIMER7 -DIP_INST_TIMER8 -DIP_INST_UART0 -DIP_INST_UART1 -DIP_INST_UART2 -DIP_INST_WDT0 -DIP_INST_WDT1 -DIP_adcc -DIP_adcc_hv -DIP_cdm -DIP_csirx -DIP_csitx -DIP_dma -DIP_dp -DIP_edm -DIP_gpio -DIP_hxautoi2c_mst -DIP_i2s -DIP_i3c_mst -DIP_i3c_slv -DIP_iic -DIP_inp -DIP_inp1bitparser -DIP_inpovparser -DIP_isp -DIP_jpeg -DIP_mb -DIP_mpc -DIP_pdm -DIP_pmu -DIP_ppc -DIP_pwm -DIP_rtc -DIP_scu -DIP_sensorctrl -DIP_spi -DIP_swreg_aon -DIP_swreg_lsc -DIP_timer -DIP_tpg -DIP_u55 -DIP_uart -DIP_vad -DIP_watchdog -DIP_xdma -DLIB_CMSIS_NN -DLIB_COMMON -DLIB_EVENT -DLIB_IMG_PROC -DLIB_PWRMGMT -DLIB_QSPI_EEPROM -DLIB_SENSORDP -DLIB_SPI_EEPROM -DLIB_SPI_PTL -DSPI_EEPROM_USE_WB_25Q128JW_INST_ -DTFLM2412_U55TAG2411 -DTFLM_FD_FM -DTF_LITE_MCU_DEBUG_LOG -DTF_LITE_STATIC_MEMORY -DTRUSTZONE -DTRUSTZONE_CFG -DTRUSTZONE_SEC -DTRUSTZONE_SEC_ONLY -DUART_SEND_ALOGO_RESEULT -D__GNU__ -D__NEWLIB__ -Daudvidpre_ret_pll400_timer1 -Dseeed -L"./linker_script/" -L"./linker_script/gcc" -L"./libs" -Xlinker --gc-sections -Xlinker -print-memory-usage -Xlinker --sort-section=alignment -Xlinker --cref -mthumb -mcpu=cortex-m55  -DARMCM55 -mfloat-abi=hard -L"./linker_script/gcc/" -L"obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65" -Xlinker --cmse-implib  -Wl,-M,-Map=obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/EPII_CM55M_gnu_epii_evb_WLCSP65_s.map -specs=nano.specs -T obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/EPII_CM55M_gnu_epii_evb_WLCSP65.ld  @objs.in -Wl,--start-group  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/libtrustzone_cfg.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/libdriver.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/libcommon.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/libhxevent.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/lib_img_proc.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/libpwrmgmt.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/libsensordp.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/lib_spi_eeprom.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/lib_spi_ptl.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/lib_cmsis_nn_7_0_0.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/libextdevice.a    obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/libcustomer.a  obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/libtflmtag2412_u55tag2411_cmsisnn_gnu.a     -lm -lc_nano -lgcc -lstdc++_nano -Wl,--end-group -o obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/EPII_CM55M_gnu_epii_evb_WLCSP65_s.elf
+Memory region         Used Size  Region Size  %age Used
+ CM55M_S_APP_ROM:      183196 B       256 KB     69.88%
+CM55M_S_APP_DATA:       59400 B       256 KB     22.66%
+    CM55M_S_SRAM:          0 GB      1924 KB      0.00%
+arm-none-eabi-size obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/EPII_CM55M_gnu_epii_evb_WLCSP65_s.elf
+   text	   data	    bss	    dec	    hex	filename
+ 215505	   2388	  24680	 242573	  3b38d	obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/EPII_CM55M_gnu_epii_evb_WLCSP65_s.elf
+rm -rf objs.in
+
+=== Tamano del firmware ===
+   text	   data	    bss	    dec	    hex	filename
+ 215505	   2388	  24680	 242573	  3b38d	obj_epii_evb_icv30_bdv10/gnu_epii_evb_WLCSP65/EPII_CM55M_gnu_epii_evb_WLCSP65_s.elf
+904505 modify 2023-11-17
+WE2 Image Gen LOCAL Tool Ver: 0 . 11 . 1
+platform.system = Linux
+CHECK ALL SETTING...... 
+key <bootloader> part_type <0> enable <exec_addr> setting
+key <2nd_bootloader> part_type <1> enable <exec_addr> setting
+
+BOOTLOADER_PROCESSING
+Output image: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_2nd_bootloader.bin
+***************** Add secureboot certificate header *****************
+2nd_bootloader flash addr: 0x00001000
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/2ndbl/EPII_FW_2NDBL_arm_epii_evb.bin
+create_image_tbl sram_addr =0x3401f000, flash_addr=0x3a0014ac, enc_flag=0
+sec_attr scheme = ICV
+Hx key cert: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/secureboot_tool/cert/ICVSBKey1.crt
+input file : Images.txt
+/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_2nd_bootloader.bin
+input base name : Images.txt
+[31msec_format = BLP[0m
+2026-12-15 02:39:50,948 - Content Certificate Generation Utility started (Logging to sb_content_cert.log)
+2026-12-15 02:39:50,950 - Parsing config file: cert/cfg/ICVSBContent.cfg
+2026-12-15 02:39:50,951 - Parsed config items:
+cert-keypair:	cert/key/ICVSBContent.pem
+cert-keypair-pwd:	cert/key/ICVSBContent.pwd
+load-verify-scheme:	0
+crypto-type:	0
+aes-ce-id:	0
+aes-enc-key:	cert/key/KCEICV.txt
+images-table:	cert/Images.txt
+nvcounter-val:	1
+cert-pkg:	cert/ICVSBContent.crt
+2026-12-15 02:39:50,952 - **** Creating Content Certificate ****
+2026-12-15 02:39:50,957 - **** Certificate file (context) creation has been completed successfully ****
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/2ndbl/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/2ndbl/EPII_FW_2NDBL_arm_epii_evb.bin[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/2ndbl/EPII_FW_2NDBL_arm_epii_evb.bin[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/2ndbl/sign_formal_EPII_FW_2NDBL_arm_epii_evb.bin[0m
+boot list length = 1
+['/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/2ndbl/EPII_FW_2NDBL_arm_epii_evb.bin']
+Copy file from [/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/2ndbl/sign_formal_EPII_FW_2NDBL_arm_epii_evb.bin] to [/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_2nd_bootloader.bin] done
+exit status code: 0
+signed (or raw sec type) file name = sign_formal_2nd_bootloader.bin
+AddFlashAlignPadding
+Output image: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_2nd_bootloader.bin
+Output image: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_bootloader.bin
+***************** Add secureboot certificate header *****************
+bootloader flash addr: 0x00014000
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/bl/EPII_FW_BL_arm_epii_evb_xtal24rc96rc32k.bin
+create_image_tbl sram_addr =0x34005000, flash_addr=0x3a0144ac, enc_flag=0
+sec_attr scheme = ICV
+Hx key cert: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/secureboot_tool/cert/ICVSBKey1.crt
+input file : Images.txt
+/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_bootloader.bin
+input base name : Images.txt
+[31msec_format = BLP[0m
+2026-12-15 02:39:51,237 - Content Certificate Generation Utility started (Logging to sb_content_cert.log)
+2026-12-15 02:39:51,238 - Parsing config file: cert/cfg/ICVSBContent.cfg
+2026-12-15 02:39:51,239 - Parsed config items:
+cert-keypair:	cert/key/ICVSBContent.pem
+cert-keypair-pwd:	cert/key/ICVSBContent.pwd
+load-verify-scheme:	0
+crypto-type:	0
+aes-ce-id:	0
+aes-enc-key:	cert/key/KCEICV.txt
+images-table:	cert/Images.txt
+nvcounter-val:	1
+cert-pkg:	cert/ICVSBContent.crt
+2026-12-15 02:39:51,240 - **** Creating Content Certificate ****
+2026-12-15 02:39:51,246 - **** Certificate file (context) creation has been completed successfully ****
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/bl/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/bl/EPII_FW_BL_arm_epii_evb_xtal24rc96rc32k.bin[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/bl/EPII_FW_BL_arm_epii_evb_xtal24rc96rc32k.bin[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/bl/sign_formal_EPII_FW_BL_arm_epii_evb_xtal24rc96rc32k.bin[0m
+boot list length = 1
+['/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/bl/EPII_FW_BL_arm_epii_evb_xtal24rc96rc32k.bin']
+Copy file from [/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/common/bl/sign_formal_EPII_FW_BL_arm_epii_evb_xtal24rc96rc32k.bin] to [/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_bootloader.bin] done
+exit status code: 0
+signed (or raw sec type) file name = sign_formal_bootloader.bin
+AddFlashAlignPadding
+Output image: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_bootloader.bin
+
+APP_IMG_PREPROCESSING
+
+APP_IMG_PARTITION
+<app_info_key>: cm55m_s_application
+#######################
+code_rodata_items = 1, data_begin_items = 1
+#######################
+
+section_key = "IDX0_.table"
+section_item['output'] = output_case1_sec_wlcsp/inter_files/cm55m_s_application_idx0_.table.bin
+section type = 1
+
+section_len = 1984, raw_div = 4026530644, div_cnt = 1, vma_offset = 0
+not over division section_number = 1, parition_cnt = 1, part_align=0, sbs_payload=1984
+
+section_key = "IDX1_.text"
+section_item['output'] = output_case1_sec_wlcsp/inter_files/cm55m_s_application_idx1_.text.bin
+section type = 0
+
+section_len = 181184, raw_div = 4026530644, div_cnt = 1, vma_offset = 0
+not over division section_number = 2, parition_cnt = 1, part_align=0, sbs_payload=181184
+
+section_key = "IDX2_.rodata"
+section_item['output'] = output_case1_sec_wlcsp/inter_files/cm55m_s_application_idx2_.rodata.bin
+section type = 1
+
+section_len = 32332, raw_div = 4026530644, div_cnt = 1, vma_offset = 0
+not over division section_number = 3, parition_cnt = 1, part_align=0, sbs_payload=32332
+
+section_key = "IDX3_.ARM.exidx"
+section_item['output'] = output_case1_sec_wlcsp/inter_files/cm55m_s_application_idx3_.arm.exidx.bin
+section type = 1
+
+section_len = 8, raw_div = 4026530644, div_cnt = 1, vma_offset = 0
+not over division section_number = 4, parition_cnt = 1, part_align=0, sbs_payload=8
+
+section_key = "IDX4_.copy.table"
+section_item['output'] = output_case1_sec_wlcsp/inter_files/cm55m_s_application_idx4_.copy.table.bin
+section type = 2
+
+section_len = 12, raw_div = 4026530644, div_cnt = 1, vma_offset = 0
+not over division section_number = 1, parition_cnt = 2, part_align=0, sbs_payload=12
+
+section_key = "IDX5_.data"
+section_item['output'] = output_case1_sec_wlcsp/inter_files/cm55m_s_application_idx5_.data.bin
+section type = 2
+
+section_len = 2368, raw_div = 4026530644, div_cnt = 1, vma_offset = 0
+not over division section_number = 2, parition_cnt = 2, part_align=0, sbs_payload=2368
+
+section_key = "IDX6_.zero.table"
+section_item['output'] = output_case1_sec_wlcsp/inter_files/cm55m_s_application_idx6_.zero.table.bin
+section type = 2
+
+section_len = 8, raw_div = 4026530644, div_cnt = 1, vma_offset = 0
+not over division section_number = 3, parition_cnt = 2, part_align=0, sbs_payload=8
+
+>>>> max_parition_cnt = 2, code_rodata_sect_cnt = 4, data_sect_cnt = 3
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s1.img
+create_image_tbl sram_addr =0x10000000, flash_addr=0x3a029548, enc_flag=0
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s2.img
+create_image_tbl sram_addr =0x100007c0, flash_addr=0x3a029d08, enc_flag=0
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s3.img
+create_image_tbl sram_addr =0x30000000, flash_addr=0x3a0560c8, enc_flag=0
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s4.img
+create_image_tbl sram_addr =0x1002cb80, flash_addr=0x3a05df14, enc_flag=0
+***************** Add secureboot certificate header *****************
+### output_file: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1.img
+sec_attr scheme = ICV
+Hx key cert: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/secureboot_tool/cert/ICVSBKey1.crt
+input file : Images.txt
+/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1.img
+input base name : Images.txt
+[31msec_format = BLP[0m
+2026-12-15 02:39:51,603 - Content Certificate Generation Utility started (Logging to sb_content_cert.log)
+2026-12-15 02:39:51,606 - Parsing config file: cert/cfg/ICVSBContent.cfg
+2026-12-15 02:39:51,608 - Parsed config items:
+cert-keypair:	cert/key/ICVSBContent.pem
+cert-keypair-pwd:	cert/key/ICVSBContent.pwd
+load-verify-scheme:	0
+crypto-type:	0
+aes-ce-id:	0
+aes-enc-key:	cert/key/KCEICV.txt
+images-table:	cert/Images.txt
+nvcounter-val:	1
+cert-pkg:	cert/ICVSBContent.crt
+2026-12-15 02:39:51,610 - **** Creating Content Certificate ****
+2026-12-15 02:39:51,614 - **** Certificate file (context) creation has been completed successfully ****
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s1.img[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s1.img[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1_s1.img[0m
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s2.img[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s2.img[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1_s2.img[0m
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s3.img[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s3.img[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1_s3.img[0m
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s4.img[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s4.img[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1_s4.img[0m
+boot list length = 4
+['/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s1.img', '/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s2.img', '/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s3.img', '/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p1_s4.img']
+Copy file from [/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1_s4.img] to [/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1.img] done
+exit status code: 0
+signed (or raw sec type) file name = sign_formal_cm55m_s_application_p1.img
+AddFlashAlignPadding
+/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1.img
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s1.img
+create_image_tbl sram_addr =0x1002cb88, flash_addr=0x3a05e514, enc_flag=0
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s2.img
+create_image_tbl sram_addr =0x30007e50, flash_addr=0x3a05e520, enc_flag=0
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s3.img
+create_image_tbl sram_addr =0x1002cb94, flash_addr=0x3a05ee60, enc_flag=0
+***************** Add secureboot certificate header *****************
+### output_file: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p2.img
+sec_attr scheme = ICV
+Hx key cert: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/secureboot_tool/cert/ICVSBKey1.crt
+input file : Images.txt
+/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p2.img
+input base name : Images.txt
+[31msec_format = BLP[0m
+2026-12-15 02:39:51,848 - Content Certificate Generation Utility started (Logging to sb_content_cert.log)
+2026-12-15 02:39:51,850 - Parsing config file: cert/cfg/ICVSBContent.cfg
+2026-12-15 02:39:51,852 - Parsed config items:
+cert-keypair:	cert/key/ICVSBContent.pem
+cert-keypair-pwd:	cert/key/ICVSBContent.pwd
+load-verify-scheme:	0
+crypto-type:	0
+aes-ce-id:	0
+aes-enc-key:	cert/key/KCEICV.txt
+images-table:	cert/Images.txt
+nvcounter-val:	1
+cert-pkg:	cert/ICVSBContent.crt
+2026-12-15 02:39:51,856 - **** Creating Content Certificate ****
+2026-12-15 02:39:51,863 - **** Certificate file (context) creation has been completed successfully ****
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s1.img[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s1.img[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p2_s1.img[0m
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s2.img[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s2.img[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p2_s2.img[0m
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s3.img[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s3.img[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p2_s3.img[0m
+boot list length = 3
+['/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s1.img', '/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s2.img', '/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/cm55m_s_application_p2_s3.img']
+Copy file from [/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p2_s3.img] to [/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p2.img] done
+exit status code: 0
+signed (or raw sec type) file name = sign_formal_cm55m_s_application_p2.img
+AddFlashAlignPadding
+/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p2.img
+Output image: output_case1_sec_wlcsp/cm55m_s_application.img
+There is no cfg or model section
+
+SEC_MEM_PREPROCESSING
+start_addr: 0x00000000, end_addr: 0x0003ffff
+start_addr: 0x20000000, end_addr: 0x2003ffff
+start_addr: 0x24000000, end_addr: 0x240fffff
+start_addr: 0x24100000, end_addr: 0x241fffff
+start_addr: 0x26000000, end_addr: 0x2605ffff
+start_addr: 0x2a000000, end_addr: 0x2affffff
+
+SEC MEM GEN DONE...
+
+SEC_MEM_PROCESSING
+
+SEC_MEM_PREPROCESSING_OTA
+start_addr: 0x00000000, end_addr: 0x0003ffff
+start_addr: 0x20000000, end_addr: 0x2003ffff
+start_addr: 0x24000000, end_addr: 0x240fffff
+start_addr: 0x24100000, end_addr: 0x241fffff
+start_addr: 0x26000000, end_addr: 0x2605ffff
+start_addr: 0x2a000000, end_addr: 0x2affffff
+
+SEC MEM GEN DONE...
+
+SEC_MEM_PROCESSING_OTA
+
+HX_MEM_DESCRIPTOR_PROCESSING
+Support: bootloader- part_1
+Support: 2nd_bootloader- part_2
+Support: hx_memory_descriptor- part_3
+Support: hx_memory_descriptor_ota- part_4
+Support: cm55m_s_application- part_5
+Support: cm55m_s_application- part_6
+['part_0'] mem_list: [81920, 163839] (bootloader)
+['part_1'] mem_list: [4096, 81919] (2nd_bootloader)
+['part_2'] mem_list: [0, 4095] (hx_memory_descriptor)
+['part_3'] mem_list: [163840, 167935] (hx_memory_descriptor_ota)
+['part_4'] mem_list: [167936, 385023] (cm55m_s_application)
+['part_5'] mem_list: [385024, 389119] (cm55m_s_application)
+header
+part_1
+part_2
+part_3
+part_4
+part_5
+part_6
+***************** Add secureboot certificate header *****************
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/hx_layout.bin
+create_image_tbl sram_addr =0x34000000, flash_addr=0x3a0004ac, enc_flag=0
+sec_attr scheme = ICV
+Hx key cert: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/secureboot_tool/cert/ICVSBKey1.crt
+input file : Images.txt
+/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/sign_formal_hx_layout.bin
+input base name : Images.txt
+[31msec_format = BLP[0m
+2026-12-15 02:39:52,736 - Content Certificate Generation Utility started (Logging to sb_content_cert.log)
+2026-12-15 02:39:52,737 - Parsing config file: cert/cfg/ICVSBContent.cfg
+2026-12-15 02:39:52,739 - Parsed config items:
+cert-keypair:	cert/key/ICVSBContent.pem
+cert-keypair-pwd:	cert/key/ICVSBContent.pwd
+load-verify-scheme:	0
+crypto-type:	0
+aes-ce-id:	0
+aes-enc-key:	cert/key/KCEICV.txt
+images-table:	cert/Images.txt
+nvcounter-val:	1
+cert-pkg:	cert/ICVSBContent.crt
+2026-12-15 02:39:52,740 - **** Creating Content Certificate ****
+2026-12-15 02:39:52,746 - **** Certificate file (context) creation has been completed successfully ****
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/hx_layout.bin[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/hx_layout.bin[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/sign_formal_hx_layout.bin[0m
+boot list length = 1
+['/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/hx_layout.bin']
+exit status code: 0
+signed (or raw sec type) file name = sign_formal_hx_layout.bin
+AddFlashAlignPadding
+Output image: output_case1_sec_wlcsp
+Output reference data: output_case1_sec_wlcsp/layout.xml
+Output reference data: output_case1_sec_wlcsp/layout.json
+header
+part_1
+part_2
+part_3
+part_4
+part_5
+part_6
+***************** Add secureboot certificate header *****************
+create_image_tbl file_name =/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/hx_layout_ota.bin
+create_image_tbl sram_addr =0x34000000, flash_addr=0x3a0284ac, enc_flag=0
+sec_attr scheme = ICV
+Hx key cert: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/secureboot_tool/cert/ICVSBKey1.crt
+input file : Images.txt
+/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/sign_formal_hx_layout_ota.bin
+input base name : Images.txt
+[31msec_format = BLP[0m
+2026-12-15 02:39:53,007 - Content Certificate Generation Utility started (Logging to sb_content_cert.log)
+2026-12-15 02:39:53,011 - Parsing config file: cert/cfg/ICVSBContent.cfg
+2026-12-15 02:39:53,013 - Parsed config items:
+cert-keypair:	cert/key/ICVSBContent.pem
+cert-keypair-pwd:	cert/key/ICVSBContent.pwd
+load-verify-scheme:	0
+crypto-type:	0
+aes-ce-id:	0
+aes-enc-key:	cert/key/KCEICV.txt
+images-table:	cert/Images.txt
+nvcounter-val:	1
+cert-pkg:	cert/ICVSBContent.crt
+2026-12-15 02:39:53,016 - **** Creating Content Certificate ****
+2026-12-15 02:39:53,024 - **** Certificate file (context) creation has been completed successfully ****
+[96mfile path = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/[0m
+[31mboot_plain              /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/hx_layout_ota.bin[0m
+[31mboot                    /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/hx_layout_ota.bin[0m
+[31msecboot_cert_file       /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/sign_formal_hx_layout_ota.bin[0m
+boot list length = 1
+['/home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/hx_layout_ota.bin']
+exit status code: 0
+signed (or raw sec type) file name = sign_formal_hx_layout_ota.bin
+AddFlashAlignPadding
+Output image: output_case1_sec_wlcsp
+Output reference data: output_case1_sec_wlcsp/layout_ota.xml
+Output reference data: output_case1_sec_wlcsp/layout_ota.json
+
+GEN_WHOLE_IMAGE
+flash address = 0x14000, len of cur data = 0
+img = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_bootloader.bin
+flash address = 0x1000, len of cur data = 163840
+img = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_2nd_bootloader.bin
+flash address = 0x0, len of cur data = 163840
+img = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/sign_formal_hx_layout.bin
+flash address = 0x28000, len of cur data = 163840
+img = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/sign_formal_hx_layout_ota.bin
+flash address = 0x29000, len of cur data = 167936
+img = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p1.img
+flash address = 0x5E000, len of cur data = 385024
+img = /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/inter_files/sign_formal_cm55m_s_application_p2.img
+Output image: output_case1_sec_wlcsp/output.img
+Output image: output_case1_sec_wlcsp/output.img
+
+IMAGE GEN DONE
+
+Imagen lista: /home/Efra/Seeed_Grove_Vision_AI_Module_V2/we2_image_gen_local/output_case1_sec_wlcsp/output.img (maximo 1 MB)
+-rw-r--r-- 1 Efra Efra 389120 Dec 15 02:39 output_case1_sec_wlcsp/output.img

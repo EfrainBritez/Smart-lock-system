@@ -135,7 +135,7 @@ python face_system.py --source grove --grove-port COM5 recognize --wio-port COM7
 | **C1** | Exportar, cuantizar a int8, pasar por Vela y evaluar en Python | No | ✅ Hecha |
 | **C2** | Compilar y grabar el ejemplo `tflm_fd_fm` sin cambios; medir memoria | Sí | ✅ Grabado y funcionando (`C2_/Grove.log`, 3 nov) |
 | **C3** | Integrar MobileFaceNet al firmware; enviar el vector por serial y compararlo con la referencia de C1 | Sí | 🟡 C3a ✅ · C3b ✅ (TPR@FAR=1 % 0.196 sin alinear) · C3c ✅ alineación (float32: TPR 0.76) · C3d ✅ estable (7 min, 0 reinicios) · falta medir la precisión en el Grove (int8) |
-| **C4** | Grove ↔ Wio por UART; BD y comparación en el Wio; quitar la PC | Sí | ⏳ Pendiente |
+| **C4** | Grove ↔ Wio por **I2C** (esclavo `0x62` en la cámara); BD y comparación en el Wio; quitar la PC | Sí | 🟡 Enlace I2C ✅ (vector completo leído por el Wio) · sketch autónomo escrito, sin probar en hardware |
 | **C5** | Pulido: umbral, rendimiento, *liveness* (anti-foto) | Sí | ⏳ Pendiente |
 
 ### C1 — Modelo de embeddings ✅
@@ -378,14 +378,54 @@ iris vacío, 10 ángulos en cero). Interruptor `EMB_SEND_MESH` (0 por defecto) p
 
 **Pendiente:** recolectar con C3d a ≥ 5 personas (30 vectores cada una), `evaluate`, y fijar el umbral con vectores reales del Grove.
 
-### C4 — Wio autónomo ⏳
+### C4 — Wio autónomo 🟡 (15 dic 2026)
 
-- Conexión directa Grove ↔ Wio por UART (o I2C).
-- BD en el Wio: 512 B por muestra int8; 20 personas × 5 = 50 KB (cabe en RAM);
-  100+ personas → flash externa o SD. Alternativa: un vector promedio por persona.
-- Comparación: producto punto de 512 valores, milisegundos en el M4F.
-- Transmisión: 512 B a 115200 baudios ≈ 45 ms.
-- Registro de personas desde el Wio (botones) sin PC.
+**Objetivo:** que el Wio lea el embedding del Grove por **I2C** y reconozca solo, sin PC y sin la placa XIAO.
+La cámara solo calcula el vector; la base de personas y la comparación viven en el Wio.
+
+**Estado:** el enlace I2C funciona (el Wio recibe el estado y los 512 valores completos, norma correcta). El sketch completo
+(`arduino/wio_autonomo/`) está escrito pero **sin probar en hardware** (reconocimiento, registro con botones, tarjeta SD).
+
+#### Diseño
+| Pieza | Qué hace |
+|---|---|
+| `C3_/Apply_c4.py` (v2) | Parche al SDK (sobre C3c/C3d). Crea `emb_i2c.c/.h`: esclavo I2C `0x62` por interrupción con el driver `hx_drv_i2cs` directo (sin el sistema de eventos de Himax). Revertible con `--revert`. |
+| Pines | Grove I2C de la cámara = **PA2 (SCL) / PA3 (SDA)** (`SCU_PA2_PINMUX_SB_I2C_S_SCL_0`, `SCU_PA3_PINMUX_SB_I2C_S_SDA_0`). |
+| Wio | Puerto Grove **izquierdo** (`Wire`, SDA = PA17, SCL = PA16), maestro a 100 kHz. |
+| `arduino/wio_i2c_test/` | Prueba de enlace: estado, vector, escaneo y sondeo de direcciones. |
+| `arduino/wio_autonomo/` | Sketch final: lectura, reconocimiento, 4 pantallas, registro por botones, persistencia en SD. |
+
+**Protocolo.** El Wio escribe `[0x80, cmd, 0, 0]` y lee la respuesta `[0x80, rcmd, lenLSB, lenMSB, payload…, sumLSB, sumMSB]`
+(suma de 16 bits de cabecera + payload; no es el CRC16 de Himax).
+- `cmd 0`: estado de 12 B: `seq` (u32), `frames` (u32), `valid` (u8), `face` (u8), 2 B de relleno.
+- `cmd 1..4`: la parte `cmd-1` del vector, 128 B cada una (el búfer de `Wire` del Wio es de 256 B). `rcmd = ((seq & 0x1F) << 3) | cmd`
+  si hay vector válido; el Wio comprueba que las 4 partes tengan el mismo `seq`.
+- El firmware guarda el vector en doble búfer; `seq` sube solo con embeddings nuevos, `frames` es un latido.
+- Cuantización del vector: escala `0.025761`, cero `-10`. El Wio lo dequantiza y normaliza.
+
+#### Cableado probado
+Conexión directa de **SDA, SCL y GND** entre el Wio y la cámara, cada placa con su propio USB-C. No unir los 5 V del conector Grove
+con la alimentación de la cámara sin comprobarlo (el Wio da 3,3 V por ese puerto). *(Anotar aquí el cableado final exacto: conector usado y pines.)*
+
+#### Bug del SDK (importante)
+Los *flags* del make del SDK traen `-DIP_INST_IIIC_SLAVE0` (tres "I"), por lo que `IP_INST_IIC_SLAVE0` nunca queda definido: la plataforma
+no inicializa el esclavo I2C y `HX_I2C_HOST_SLV_0_BASE` no existe. `emb_i2c.c` define `IP_INST_IIC_SLAVE0` y llama a `hx_drv_i2cs_init`.
+La primera versión (v1, sobre `evt_i2ccomm` con el esclavo sin inicializar) dejaba la cámara en bucle de reinicios por watchdog.
+
+#### Diagnóstico del enlace (lo que se aprendió)
+- Con la cámara sana (1 arranque, 0 avisos de watchdog) el Wio no veía nada: `escritura=2` (nadie contesta) y escaneo vacío. Era el cableado
+  (contacto/GND), no el firmware. Un `escritura=3` y un `0x8` en el escaneo eran ruido del bus.
+- `SDA=1 SCL=1` en reposo usa la resistencia interna del Wio: solo descarta un corto, no prueba que haya conexión.
+
+#### Sketch final (`wio_autonomo`)
+- Consulta el estado cada ~100 ms; cuando `seq` cambia y hay cara, lee el vector (4 partes, ~80 ms a 100 kHz).
+- Reconocimiento: coseno contra la suma normalizada de cada persona, umbral y margen sobre la segunda, y confirmación en varios
+  vectores seguidos (`FcTracker`). "Sin rostro" solo tras ~1,2 s sin cara (la bandera `face` parpadea entre cuadros).
+- Hasta 8 personas con nombres fijos "Persona 1–8", ~20 muestras por registro.
+- Botones: **A** entrar al registro / confirmar, **B** cambiar de persona, **C** cancelar (mantener 1,5 s = borrar esa persona);
+  cruceta **arriba/abajo** sube/baja el umbral en 0,01.
+- Base y umbral se guardan en la SD (`/fcdb.bin`, ~17 KB); sin SD el sistema funciona pero no recuerda tras apagar.
+- **Pendiente de calibrar:** el umbral real con vectores int8 del Grove (el de referencia, 0,29, es de float alineado).
 
 ### C5 — Pulido ⏳
 - Umbral definitivo, rendimiento real (ms por rostro), *liveness* si controla un acceso.
@@ -480,6 +520,6 @@ C3_/device_db/
    pasar el `.npz` y la carpeta de fotos por fuera de git; ver `requirements_collect` en el chat: `numpy`, `opencv-python`, `pyserial`).
 3. **`evaluate`** con esos vectores: exactitud, TPR@FAR=1 % y **umbral real** (meta: TPR ≥ 0.70; C1 daba 0.81).
 4. **Estabilidad:** repetir la prueba larga (≥ 10 min) con cara presente casi todo el tiempo.
-5. **C4:** Grove ↔ Wio por UART, base de datos y comparación en el Wio (el Wio ya tiene las 4 pantallas pixel art en `arduino/wio_terminal`).
+5. **C4:** probar `arduino/wio_autonomo` (registro con botones, SD, umbral real); el enlace I2C ya funciona.
 6. Si la precisión queda corta: filtro de calidad (distancia entre ojos, score del mesh), varias muestras por persona, o int16 en activaciones.
 7. Regenerar `Proyecto_Reconocimiento_Facial.pdf` con este estado.

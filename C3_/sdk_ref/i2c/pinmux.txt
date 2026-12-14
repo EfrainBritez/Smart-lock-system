@@ -1,0 +1,4 @@
+board/epii_evb/platform_driver_init.c:199:	#if defined(IP_INST_IIC_SLAVE0) || defined(IP_INST_NS_IIC_SLAVE0)
+board/epii_evb/platform_driver_init.c:202:	#if defined(IP_INST_IIC_SLAVE1) || defined(IP_INST_NS_IIC_SLAVE1)
+app/scenario_app/allon_sensor_tflm_freertos/pinmux_cfg.c:68:	pinmux_cfg->pin_pa2 = SCU_PA2_PINMUX_SB_I2C_S_SCL_0;    /*!< pin PA2*/
+app/scenario_app/allon_sensor_tflm_freertos/pinmux_cfg.c:69:	pinmux_cfg->pin_pa3 = SCU_PA3_PINMUX_SB_I2C_S_SDA_0;    /*!< pin PA3*/

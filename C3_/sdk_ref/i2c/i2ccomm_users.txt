@@ -1,0 +1,20 @@
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:3: *  @file      evt_i2ccomm.h
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:11: * \defgroup    EVT_I2CCOMM I2CCOMM Event
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:13: * \brief   I2CCOMM EVENT declaration
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:16:#ifndef EVENT_HANDLER_EVT_I2CCOMM_EVT_I2CCOMM_H_
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:17:#define EVENT_HANDLER_EVT_I2CCOMM_EVT_I2CCOMM_H_
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:25:/* I2CCOMM_FEATURE_SYS : Payload Length Definition of RX buffer
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:26: * I2CCOMM_SYS_CMD_E Command Payload Size for i2c master read
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:28:#define I2CCOMM_SYS_CMD_PAYLOAD_VER_BSP     4 // I2CCOMM_CMD_SYS_GET_VER_BSP
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:29:#define I2CCOMM_SYS_CMD_PAYLOAD_VER_I2C     4 // I2CCOMM_CMD_SYS_GET_VER_I2C
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:52: * \enum I2CCOMM_FEATURE_E
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:57:    I2CCOMM_FEATURE_SYS                 = 0x00, /**< SUPPORT FEATURE: system information*/
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:58:    I2CCOMM_FEATURE_REG_ACCES           = 0x10, /**< SUPPORT FEATURE: WE-I Register read/write*/
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:59:    I2CCOMM_FEATURE_GPIO_CTRL           = 0x11,
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:60:    I2CCOMM_FEATURE_SENSOR_REG_ACCESS   = 0x20,
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:61:    I2CCOMM_FEATURE_QUANTA_ISH          = 0x30, /**< SUPPORT FEATURE: Quanta NB Product - ISH communication*/
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:62:    I2CCOMM_FEATURE_SPI                 = 0x40,
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:63:    I2CCOMM_FEATURE_OTA_RESERVED        = 0x50,
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:64:    I2CCOMM_FEATURE_OTA_ALL             = 0x51,
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:65:    I2CCOMM_FEATURE_OTA_MEM_DSP         = 0x52,
+./app/scenario_app/allon_sensor_tflm_freertos/evt_i2ccomm.h:66:    I2CCOMM_FEATURE_OTA_APP             = 0x53,

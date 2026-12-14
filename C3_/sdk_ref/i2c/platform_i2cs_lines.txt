@@ -1,0 +1,35 @@
+199:	#if defined(IP_INST_IIC_SLAVE0) || defined(IP_INST_NS_IIC_SLAVE0)
+200:	hx_drv_i2cs_init(USE_DW_IIC_SLV_0, HX_I2C_HOST_SLV_0_BASE);
+202:	#if defined(IP_INST_IIC_SLAVE1) || defined(IP_INST_NS_IIC_SLAVE1)
+203:	hx_drv_i2cs_init(USE_DW_IIC_SLV_1, HX_I2C_HOST_SLV_1_BASE);
+	#endif
+	#if defined(IP_INST_AON_GPIO) || defined(IP_INST_NS_AON_GPIO)
+	hx_drv_gpio_init(GPIO_GROUP_5, HX_GPIO_GROUP_5_BASE);
+	#endif
+#endif
+#ifdef IP_iic
+	#ifndef BOOT_USED
+	#if defined(IP_INST_IIC_HOST) || defined(IP_INST_NS_IIC_HOST)
+	hx_drv_i2cm_init(USE_DW_IIC_0, HX_I2C_HOST_MST_0_BASE, DW_IIC_SPEED_FAST);
+	#endif
+	#if defined(IP_INST_IIC_HOST_SENSOR) || defined(IP_INST_NS_IIC_HOST_SENSOR)
+	hx_drv_i2cm_init(USE_DW_IIC_1, HX_I2C_HOST_MST_1_BASE, DW_IIC_SPEED_FAST);
+	#endif
+	#endif
+	#if defined(IP_INST_IIC_SLAVE0) || defined(IP_INST_NS_IIC_SLAVE0)
+	hx_drv_i2cs_init(USE_DW_IIC_SLV_0, HX_I2C_HOST_SLV_0_BASE);
+	#endif
+	#if defined(IP_INST_IIC_SLAVE1) || defined(IP_INST_NS_IIC_SLAVE1)
+	hx_drv_i2cs_init(USE_DW_IIC_SLV_1, HX_I2C_HOST_SLV_1_BASE);
+	#endif
+#endif
+#ifdef IP_spi
+    #if defined(IP_INST_NS_QSPI_HOST)
+    #error "IP_INST_NS_QSPI_HOST is not Supported"
+    #endif
+    #if defined(IP_INST_NS_OSPI_HOST)
+    #error "IP_INST_NS_QSPI_HOST is not Supported"
+    #endif
+    #if defined(IP_INST_QSPI_HOST)
+    hx_drv_spi_mst_init(USE_DW_SPI_MST_Q, DW_SPI_Q_RELBASE);
+    #endif
