@@ -2,6 +2,7 @@
 faces_db.json
 dataset/
 dataset_test/
+device_db/
 
 # --- Modelos con licencia no comercial (InsightFace) y derivados ---
 models/
@@ -30,3 +31,4 @@ build/
 Thumbs.db
 .vscode/
 .idea/ 
+
