@@ -10,6 +10,7 @@ Uso:
   python flash_fd_fm.py COM5 --sdk C:\\ruta\\Seeed_Grove_Vision_AI_Module_V2
   python flash_fd_fm.py COM5 --sdk ... --dry-run     # solo muestra el comando
   python flash_fd_fm.py COM5 --sdk ... --restore     # firmware de fabrica (SenseCraft)
+  python flash_fd_fm.py COM5 --sdk ... --firmware-only  # solo output.img (los modelos ya estan en flash)
 
 Cuando termine pregunta si quieres reiniciar: pulsa el boton RESET del modulo.
 """
@@ -20,7 +21,7 @@ import sys
 from pathlib import Path
 
 
-def build_cmd(sdk, port, app, restore, image):
+def build_cmd(sdk, port, app, restore, image, firmware_only=False):
     cmd = [sys.executable, "xmodem/xmodem_send.py", f"--port={port}",
            "--baudrate=921600", "--protocol=xmodem"]
     if restore:
@@ -36,6 +37,8 @@ def build_cmd(sdk, port, app, restore, image):
         sys.exit(f"No existe {sdk / img}. Compila primero (build_fd_fm.sh) "
                  "o copia output.img ahi / usa --image.")
     cmd.append(f"--file={img}")
+    if firmware_only:
+        return cmd
     models = sorted((sdk / "model_zoo" / app).glob("*.tflite"))
     if not models:
         sys.exit(f"No hay modelos en model_zoo/{app}")
@@ -56,6 +59,8 @@ def main():
     ap.add_argument("--app", default="tflm_fd_fm", help="carpeta de model_zoo")
     ap.add_argument("--image", help="output.img alternativo")
     ap.add_argument("--restore", action="store_true", help="restaurar firmware de fabrica")
+    ap.add_argument("--firmware-only", action="store_true",
+                    help="grabar solo output.img, sin volver a enviar los modelos (mucho mas rapido)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -63,7 +68,7 @@ def main():
     if not (sdk / "xmodem" / "xmodem_send.py").exists():
         sys.exit(f"{sdk} no parece el SDK de Himax (falta xmodem/xmodem_send.py)")
 
-    cmd = build_cmd(sdk, args.port, args.app, args.restore, args.image)
+    cmd = build_cmd(sdk, args.port, args.app, args.restore, args.image, args.firmware_only)
     print("Carpeta:", sdk)
     print("Comando:", " ".join(f'"{c}"' if " " in c else c for c in cmd), "\n")
     if args.dry_run:

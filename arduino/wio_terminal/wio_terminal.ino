@@ -1,16 +1,22 @@
 /*
-  Wio Terminal - receptor de resultados de reconocimiento facial (etapa A)
+  Wio Terminal - receptor de resultados de reconocimiento facial (interfaz pixel art)
 
-  Recibe por USB serial lineas enviadas por face_system.py:
-    OK,<nombre>,<score>     persona reconocida
-    UNKNOWN,,<score>        rostro no registrado
-    NONE                    no hay rostro en cuadro
+  Recibe por USB serial lineas (de face_system.py o, en C4, del Grove):
+    OK,<nombre>,<score>     persona reconocida      -> PERSONA DETECTADA
+    UNKNOWN,,<score>        rostro no registrado    -> DESCONOCIDO
+    NONE                    no hay rostro en cuadro -> SIN ROSTRO
+  Al encender, y mientras no llega ninguna linea, muestra ESPERANDO CAMARA.
+
+  Archivos del sketch:
+    pixel_ui.h   dibujo y animacion de las 4 pantallas
+    sprites.h    sprites (generado por gen_sprites.py; ver ese archivo para editarlos)
 
   Requisitos:
     - Placa: "Seeed Wio Terminal" (paquete Seeed SAMD Boards)
     - Libreria: Seeed_Arduino_LCD (incluye TFT_eSPI)
 */
 #include <TFT_eSPI.h>
+#include "pixel_ui.h"
 
 TFT_eSPI tft;
 
@@ -21,32 +27,21 @@ String currentScore = "";
 String line = "";
 
 void drawScreen() {
-  uint16_t bg;
   switch (state) {
-    case KNOWN:        bg = TFT_DARKGREEN; break;
-    case UNKNOWN_FACE: bg = TFT_MAROON;    break;
-    default:           bg = TFT_BLACK;     break;
+    case WAITING:      ui_waiting(tft); break;
+    case NO_FACE:      ui_no_face(tft); break;
+    case KNOWN:        ui_known(tft, currentName.c_str(), currentScore.c_str()); break;
+    case UNKNOWN_FACE: ui_unknown(tft, currentScore.c_str()); break;
   }
-  tft.fillScreen(bg);
-  tft.setTextColor(TFT_WHITE, bg);
-  tft.setTextDatum(MC_DATUM);
+}
 
+void animateScreen() {
+  uint32_t now = millis();
   switch (state) {
-    case WAITING:
-      tft.drawString("Esperando a la PC...", 160, 120, 4);
-      break;
-    case NO_FACE:
-      tft.drawString("Sin rostro", 160, 120, 4);
-      break;
-    case KNOWN:
-      tft.drawString("Bienvenido/a", 160, 80, 4);
-      tft.drawString(currentName, 160, 125, 6);
-      tft.drawString("similitud " + currentScore, 160, 190, 2);
-      break;
-    case UNKNOWN_FACE:
-      tft.drawString("Desconocido", 160, 110, 4);
-      tft.drawString("similitud " + currentScore, 160, 170, 2);
-      break;
+    case WAITING:      ui_waiting_tick(tft, now); break;
+    case NO_FACE:      ui_no_face_tick(tft, now); break;
+    case KNOWN:        ui_known_tick(tft, now); break;
+    case UNKNOWN_FACE: ui_unknown_tick(tft, now); break;
   }
 }
 
@@ -102,4 +97,5 @@ void loop() {
       line += c;
     }
   }
+  animateScreen();
 }

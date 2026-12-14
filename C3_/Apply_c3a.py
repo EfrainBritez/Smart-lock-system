@@ -7,7 +7,8 @@ Flujo en el firmware (por frame, solo si el detector encuentra un rostro):
   plano Y (gris 320x240) -> recorte CUADRADO alrededor de la caja del detector
   (1.25x el lado mayor) -> reduccion a 112x112 -> Y replicado a 3 canales,
   cuantizado con los parametros de entrada del modelo -> Invoke en la NPU ->
-  vector int8 de 512 valores, enviado en el JSON "embedding" del evento INVOKE.
+  vector int8 de 512 valores, enviado en el JSON "embedding" del evento INVOKE
+  (v2: campo "data_b64", el vector codificado en base64).
 
 Si el modelo no esta grabado en flash, el firmware sigue funcionando como antes
 (el JSON trae "enabled": 0).
@@ -191,7 +192,9 @@ std::string  emb_2_json_str(int enabled, int valid, const int8_t *vec, int n, fl
 		int zp, int crop_x, int crop_y, int crop_side, uint32_t tick) {
 	uint32_t scale_bits = 0;
 	memcpy(&scale_bits, &scale, sizeof(scale_bits));
-	std::string ss = "\"embedding\": {\"enabled\": ";
+	std::string ss;
+	ss.reserve(900);
+	ss += "\"embedding\": {\"enabled\": ";
 	ss += std::to_string(enabled);
 	ss += ", \"valid\": ";
 	ss += std::to_string(valid);
@@ -205,16 +208,34 @@ std::string  emb_2_json_str(int enabled, int valid, const int8_t *vec, int n, fl
 	ss += std::to_string(crop_x) + ", " + std::to_string(crop_y) + ", " + std::to_string(crop_side);
 	ss += "], \"tick\": ";
 	ss += std::to_string(tick);
-	ss += ", \"data\": [";
+	// v2: el vector va en base64 (684 caracteres) en vez de 512 numeros en texto (~2.5 KB),
+	// porque los eventos largos colgaban el pipeline del sensor (ver Trace_c3a.py --no-data).
+	static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	ss += ", \"data_b64\": \"";
 	if (valid) {
-		for (int i = 0; i < n; i++) {
-			ss += std::to_string((int)vec[i]);
-			if (i < n - 1) {
-				ss += ", ";
-			}
+		const uint8_t *b = (const uint8_t*)vec;
+		int i = 0;
+		for (; i + 2 < n; i += 3) {
+			uint32_t v = ((uint32_t)b[i] << 16) | ((uint32_t)b[i + 1] << 8) | (uint32_t)b[i + 2];
+			ss += b64[(v >> 18) & 63];
+			ss += b64[(v >> 12) & 63];
+			ss += b64[(v >> 6) & 63];
+			ss += b64[v & 63];
+		}
+		if (n - i == 1) {
+			uint32_t v = (uint32_t)b[i] << 16;
+			ss += b64[(v >> 18) & 63];
+			ss += b64[(v >> 12) & 63];
+			ss += "==";
+		} else if (n - i == 2) {
+			uint32_t v = ((uint32_t)b[i] << 16) | ((uint32_t)b[i + 1] << 8);
+			ss += b64[(v >> 18) & 63];
+			ss += b64[(v >> 12) & 63];
+			ss += b64[(v >> 6) & 63];
+			ss += '=';
 		}
 	}
-	ss += "]}";
+	ss += "\"}";
 	return ss;
 }
 '''

@@ -3,12 +3,14 @@
 C3 - Herramienta para los embeddings que calcula el Grove (firmware C3a).
 
 El firmware emite por serial el evento INVOKE con un campo "embedding":
-  {"enabled", "valid", "scale_e6", "scale_bits", "zp", "crop": [x, y, lado], "tick", "data": [512 int8]}
+  {"enabled", "valid", "scale_e6", "scale_bits", "zp", "crop": [x, y, lado], "tick",
+   "data_b64": "<512 int8 en base64>"}      (firmware C3a v1 usaba "data": [512 int8]; ambos se aceptan)
 junto con la imagen JPEG del mismo frame. Subcomandos:
 
   watch     Compara cada vector del modulo con el que calcula Python (modelo float32
             ONNX) sobre el MISMO recorte -> valida que el modelo corre bien en la NPU.
   collect   Guarda N vectores validos de una persona en device_db/<nombre>.npz.
+  realign   (C3c) Recalcula con ONNX float32: recorte del firmware vs cara alineada con el face mesh.
   evaluate  Con las personas guardadas, mide misma persona vs distinta (verificacion).
 
 Ejemplos:
@@ -60,12 +62,28 @@ def decode_image(data):
     return cv2.imdecode(buf, cv2.IMREAD_COLOR)
 
 
+def device_raw(emb):
+    """Los 512 valores int8 del modulo (v2: "data_b64"; v1: lista "data"), o None."""
+    if not emb:
+        return None
+    if emb.get("data_b64"):
+        raw = np.frombuffer(base64.b64decode(emb["data_b64"]), dtype=np.int8)
+    elif emb.get("data"):
+        raw = np.array(emb["data"], dtype=np.int8)
+    else:
+        return None
+    return raw if raw.size == 512 else None
+
+
 def device_vector(emb):
     """Vector normalizado a partir del int8 del modulo, o None si no es valido."""
-    if not emb or not emb.get("enabled") or not emb.get("valid") or len(emb.get("data", [])) != 512:
+    if not emb or not emb.get("enabled") or not emb.get("valid"):
+        return None
+    raw = device_raw(emb)
+    if raw is None:
         return None
     scale = struct.unpack("<f", struct.pack("<I", int(emb["scale_bits"])))[0]
-    v = (np.array(emb["data"], dtype=np.float32) - emb["zp"]) * scale
+    v = (raw.astype(np.float32) - emb["zp"]) * scale
     n = np.linalg.norm(v)
     return v / n if n > 0 else None
 
@@ -93,6 +111,43 @@ class Reference:
         x = ((rgb.astype(np.float32) - 127.5) / 127.5).transpose(2, 0, 1)[None]
         e = self.sess.run(None, {self.name: x})[0][0]
         return e / np.linalg.norm(e)
+
+
+# ------------------------------------------------------------------ alineacion (C3c)
+# Plantilla ArcFace 112x112: ojo izq. de la imagen, ojo der., nariz, boca izq., boca der.
+ARC_TPL = np.array([[38.2946, 51.6963], [73.5318, 51.5014], [56.0252, 71.7366],
+                    [41.5493, 92.3655], [70.7299, 92.2041]], np.float32)
+EYE_L = [33, 133, 160, 159, 158, 157, 173, 153, 144, 145, 154, 155]   # indices de MediaPipe face mesh
+EYE_R = [362, 263, 387, 386, 385, 384, 398, 373, 374, 380, 381, 382]
+
+
+def mesh_points(data):
+    """468 puntos (x, y) del face mesh del evento; ceros si no hay cara."""
+    try:
+        p = data["fm_points"][0][1]
+        if len(p) != 468:
+            return np.zeros((468, 2), np.int16)
+        a = np.array([q[:2] for q in p], np.int32)
+        a[a > 32767] -= 65536        # el firmware imprime negativos como uint16 (p.ej. 65521 = -15)
+        return a.astype(np.int16)
+    except (KeyError, IndexError, TypeError):
+        return np.zeros((468, 2), np.int16)
+
+
+def five_points(p):
+    p = np.asarray(p, np.float32)
+    return np.array([p[EYE_L].mean(0), p[EYE_R].mean(0), p[1], p[61], p[291]], np.float32)
+
+
+def align_gray(gray, pts):
+    """Plano Y alineado a 112x112 (transformacion de similitud sobre 5 puntos) o None."""
+    if not np.any(pts):
+        return None
+    src = five_points(pts)
+    M, _ = cv2.estimateAffinePartial2D(src, ARC_TPL, method=cv2.LMEDS)
+    if M is None:
+        return None
+    return cv2.warpAffine(gray, M, (112, 112), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
 # ------------------------------------------------------------------ subcomandos
@@ -141,7 +196,7 @@ def cmd_collect(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / args.name).mkdir(exist_ok=True)
-    vecs, crops = [], []
+    vecs, crops, pts = [], [], []
     for line in lines(args):
         data = parse_event(line)
         if data is None:
@@ -151,6 +206,7 @@ def cmd_collect(args):
             continue
         vecs.append(v)
         crops.append(data["embedding"]["crop"])
+        pts.append(mesh_points(data))
         img = decode_image(data)
         if img is not None:
             cv2.imwrite(str(out / args.name / f"frame_{len(vecs):04d}.jpg"), img)
@@ -158,7 +214,8 @@ def cmd_collect(args):
         if len(vecs) >= args.count:
             break
     if vecs:
-        np.savez(out / f"{args.name}.npz", vectors=np.array(vecs), crops=np.array(crops))
+        np.savez(out / f"{args.name}.npz", vectors=np.array(vecs), crops=np.array(crops),
+                 points=np.array(pts, dtype=np.int16))
         print(f"Guardado {out / (args.name + '.npz')} ({len(vecs)} vectores)")
 
 
@@ -187,6 +244,44 @@ def cmd_evaluate(args):
     print("Compara con la tabla de la etapa A / 05_evaluate.py para ver cuanto cuesta el recorte sin alineacion.")
 
 
+def cmd_realign(args):
+    """Recalcula con el ONNX float32 los vectores de device_db usando (a) el recorte del firmware
+    y (b) la cara alineada con los puntos guardados, y compara las metricas de verificacion."""
+    ref = Reference(args.onnx)
+    db = Path(args.db)
+    res = {"recorte": {}, "alineado": {}}
+    for f in sorted(db.glob("*.npz")):
+        z = np.load(f)
+        if "points" not in z:
+            print(f"{f.stem}: sin 'points' (recolectado antes de C3c); se omite")
+            continue
+        a, c = [], []
+        for k in range(len(z["vectors"])):
+            img = cv2.imread(str(db / f.stem / f"frame_{k + 1:04d}.jpg"))
+            if img is None:
+                continue
+            e = ref(img, [int(v) for v in z["crops"][k]])
+            g = align_gray(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), z["points"][k])
+            if e is None or g is None:
+                continue
+            c.append(e)
+            x = ((np.repeat(g[:, :, None], 3, 2).astype(np.float32) - 127.5) / 127.5).transpose(2, 0, 1)[None]
+            v = ref.sess.run(None, {ref.name: x})[0][0]
+            a.append(v / np.linalg.norm(v))
+        res["recorte"][f.stem], res["alineado"][f.stem] = np.array(c), np.array(a)
+    for name, P in res.items():
+        names = [n for n in P if len(P[n]) > 1]
+        if len(names) < 2:
+            sys.exit("Necesitas >=2 personas recolectadas con el firmware/script C3c ('collect' guarda 'points').")
+        gen = np.concatenate([(P[n] @ P[n].T)[np.triu_indices(len(P[n]), 1)] for n in names])
+        imp = np.concatenate([(P[a] @ P[b].T).ravel() for i, a in enumerate(names) for b in names[i + 1:]])
+        ths = np.linspace(-0.2, 1.0, 601)
+        acc = [((gen >= t).mean() + (imp < t).mean()) / 2 for t in ths]
+        i = int(np.argmax(acc))
+        print(f"{name:9s} misma {gen.mean():.3f} | distintas {imp.mean():.3f} | exactitud {acc[i]:.3f} "
+              f"(umbral {ths[i]:.2f}) | TPR@FAR1% {(gen > np.quantile(imp, 0.99)).mean():.3f}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Embeddings del Grove (C3a)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -204,6 +299,10 @@ if __name__ == "__main__":
             p.add_argument("--count", type=int, default=30)
             p.add_argument("--out", default="device_db")
             p.set_defaults(func=cmd_collect)
+    r = sub.add_parser("realign")
+    r.add_argument("--db", default="device_db")
+    r.add_argument("--onnx", required=True)
+    r.set_defaults(func=cmd_realign)
     e = sub.add_parser("evaluate")
     e.add_argument("--db", default="device_db")
     e.set_defaults(func=cmd_evaluate)
