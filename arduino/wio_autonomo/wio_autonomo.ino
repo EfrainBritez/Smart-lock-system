@@ -22,6 +22,7 @@
 #include <TFT_eSPI.h>
 #include "face_core.h"
 #include "pixel_ui.h"
+#include <Servo.h>
 
 #ifndef USE_SD
 #define USE_SD 1
@@ -39,6 +40,7 @@
 #define PARTS         4
 #define VEC_SCALE     0.025761f    // cuantizacion de salida del modelo
 #define VEC_ZP        (-10)
+#define SERVO_PIN     D0
 
 #define POLL_MS       100          // cada cuanto se pregunta el estado a la camara
 #define CAM_STALL_MS  3000         // sin que suba "frames" -> camara perdida
@@ -57,6 +59,7 @@
 
 // ------------------------------------------------------------------ estado
 TFT_eSPI tft;
+Servo lockServo;
 
 static FcDb db;
 static FcTracker trk;
@@ -66,8 +69,8 @@ static float thr = THR_DEFAULT;
 static bool sdOk = false;
 
 static const char *const NAMES[FC_MAX_PEOPLE] = {
-  "Persona 1", "Persona 2", "Persona 3", "Persona 4",
-  "Persona 5", "Persona 6", "Persona 7", "Persona 8"
+  "User 1", "User 2", "User 3", "User 4",
+  "User 5", "User 6", "User 7", "User 8"
 };
 
 enum Mode { M_RUN, M_SELECT, M_ENROLL, M_MSG };
@@ -159,6 +162,27 @@ static bool cameraPoll(uint32_t now) {
   }
   return false;
 }
+
+struct servoLock{
+  bool _open;
+  void open(){
+    if(!_open) {
+      lockServo.write(180);
+      _open = true;
+    }
+  }
+  void close(){
+    if(_open) {
+      lockServo.write(0);
+      _open = false;
+    }
+  }
+  servoLock(){
+    _open = true;
+    lockServo.write(180);
+  }
+};
+servoLock cameraLock;
 
 // ------------------------------------------------------------------ persistencia (SD)
 #if USE_SD
@@ -312,14 +336,17 @@ static void enterRun() {
 static void applyTracker() {
   switch (trk.shown) {
     case FC_SHOW_KNOWN:
+      cameraLock.open();
       snprintf(scoreTxt, sizeof(scoreTxt), "%.2f", trk.shown_score);
       setShown(S_KNOWN, trk.shown_idx, true);
       break;
     case FC_SHOW_UNKNOWN:
+      cameraLock.close();
       snprintf(scoreTxt, sizeof(scoreTxt), "%.2f", trk.shown_score);
       setShown(S_UNKNOWN, -1, true);
       break;
     case FC_SHOW_FACELESS:
+      cameraLock.close();
       setShown(S_NO_FACE, -1, false);
       break;
     default:
@@ -330,6 +357,7 @@ static void applyTracker() {
 static void runStep(uint32_t now, bool gotVec) {
   if (!camLive) {
     if (shown != S_WAITING) {
+      cameraLock.close();
       resetTracker();
       setShown(S_WAITING, -1, false);
     }
@@ -337,6 +365,7 @@ static void runStep(uint32_t now, bool gotVec) {
   }
   if (shown == S_WAITING) {          // la camara acaba de aparecer
     resetTracker();
+    cameraLock.close();
     lastFaceMs = now;
     setShown(S_NO_FACE, -1, false);
   }
@@ -469,6 +498,7 @@ void setup() {
   pinMode(WIO_KEY_C, INPUT_PULLUP);
   pinMode(WIO_5S_UP, INPUT_PULLUP);
   pinMode(WIO_5S_DOWN, INPUT_PULLUP);
+  lockServo.attach(SERVO_PIN);  // need to include  the servo.attach() in setup;
 
   tft.begin();
   tft.setRotation(3);
@@ -504,9 +534,11 @@ void loop() {
       animateRun();
       break;
     case M_SELECT:
+      cameraLock.close();
       if (cReleasedShort() || now - modeSince > SELECT_TIMEOUT_MS) enterRun();
       break;
     case M_ENROLL:
+      cameraLock.close();
       enrollStep(now, gotVec);
       break;
     case M_MSG:

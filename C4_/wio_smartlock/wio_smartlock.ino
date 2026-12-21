@@ -50,6 +50,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include <Servo.h>
 
 #ifndef USE_SD
 #define USE_SD 1
@@ -94,6 +95,8 @@
 #define FC_DIM        512
 #define FC_MAX_PEOPLE 8
 #define FC_NAME_LEN   16
+
+#define SERVO_PIN     D0
 
 static const char *const PERSON_NAMES[FC_MAX_PEOPLE] = {
   "User 1", "User 2", "User 3", "User 4",
@@ -281,6 +284,7 @@ struct Presence { uint32_t startMs; float sum; float minScore; int n; };
 
 // ====================================================================== globals
 TFT_eSPI tft;
+Servo lockServo;
 
 static FcDb db;
 static FcTracker trk;
@@ -866,6 +870,26 @@ static bool cameraPoll(uint32_t now) {
   }
   return false;
 }
+struct servoLock{
+  bool _open;
+  void open(){
+    if(!_open) {
+      lockServo.write(180);
+      _open = true;
+    }
+  }
+  void close(){
+    if(_open) {
+      lockServo.write(0);
+      _open = false;
+    }
+  }
+  servoLock(){
+    _open = true;
+    lockServo.write(180);
+  }
+};
+servoLock cameraLock;
 
 // ====================================================================== storage (SD card)
 #if USE_SD
@@ -1057,14 +1081,17 @@ static void enterRun() {
 static void applyTracker() {
   switch (trk.shown) {
     case FC_SHOW_KNOWN:
+      cameraLock.open();
       snprintf(scoreTxt, sizeof(scoreTxt), "%.2f", trk.shown_score);
       setShown(S_KNOWN, trk.shown_idx, true);
       break;
     case FC_SHOW_UNKNOWN:
+      cameraLock.close();
       snprintf(scoreTxt, sizeof(scoreTxt), "%.2f", trk.shown_score);
       setShown(S_UNKNOWN, -1, true);
       break;
     case FC_SHOW_FACELESS:
+      cameraLock.close();
       setShown(S_NO_FACE, -1, false);
       break;
     default:
@@ -1075,6 +1102,7 @@ static void applyTracker() {
 static void runStep(uint32_t now, bool gotVec) {
   if (!camLive) {
     if (shown != S_WAITING) {
+      cameraLock.close();
       resetTracker();
       setShown(S_WAITING, -1, false);
     }
@@ -1319,6 +1347,7 @@ void setup() {
   pinMode(WIO_5S_LEFT, INPUT_PULLUP);
   pinMode(WIO_5S_RIGHT, INPUT_PULLUP);
   pinMode(WIO_5S_PRESS, INPUT_PULLUP);
+  lockServo.attach(SERVO_PIN); 
 
   tft.begin();
   tft.setRotation(3);
@@ -1361,9 +1390,11 @@ void loop() {
       animateRun();
       break;
     case M_SELECT:
+      cameraLock.close();
       if (now - modeSince > SELECT_TIMEOUT_MS) enterRun();
       break;
     case M_ENROLL:
+      cameraLock.close();
       enrollStep(now, gotVec);
       break;
     case M_MSG:
