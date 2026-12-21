@@ -82,7 +82,7 @@
 #define THR_MAX       0.90f
 #define ENROLL_N      20           // samples per person
 #define ENROLL_TIMEOUT_MS 60000
-#define SELECT_TIMEOUT_MS 3000       // menu without any joystick input for this long -> Detection screen
+#define SELECT_TIMEOUT_MS 5000       // menu without any joystick input for this long -> Detection screen
 #define HOLD_DELETE_MS    1500
 #define DB_PATH       "/fcdb.bin"
 #ifndef HEARTBEAT_MS
@@ -696,8 +696,8 @@ static void ui_select_draw() {
   if (db.p[selIdx].used) snprintf(b, sizeof(b), "ENROLLED (%d)", (int)db.p[selIdx].n);
   else snprintf(b, sizeof(b), "EMPTY SLOT");
   px_text(b, 160, 106, 2, db.p[selIdx].used ? UI_RGB(255, 210, 90) : UI_RGB(120, 255, 160), 0xFFFF);
-  px_text("LEFT/RIGHT: PERSON", 160, 146, 2, UI_RGB(170, 200, 255), 0xFFFF);
-  px_text("PRESS: START  UP: EXIT", 160, 168, 2, UI_RGB(170, 200, 255), 0xFFFF);
+  px_text("LEFT/RIGHT: Select USER", 160, 146, 2, UI_RGB(170, 200, 255), 0xFFFF);
+  px_text("PRESS: REGISTER | UP: EXIT", 160, 168, 2, UI_RGB(170, 200, 255), 0xFFFF);
   px_text("HOLD PRESS = DELETE", 160, 190, 2, UI_RGB(255, 140, 140), 0xFFFF);
   if (!sdOk) px_text("NO SD CARD: NOT SAVED AT POWER-OFF", 160, 218, 1, UI_RGB(255, 200, 80), 0xFFFF);
   emitScreen();
