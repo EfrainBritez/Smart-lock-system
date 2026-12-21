@@ -72,6 +72,20 @@ int main() {
   sanitize_name("0123456789ABCDEFGHIJ", nm, 16);
   CHECK(strlen(nm) == 15);
 
+  {   // EK_SCREEN: only the newest unsent screen state is kept
+    EventQueue *r = new EventQueue; eq_init(r);
+    eq_push(r, EK_NORMAL, 1, "boot", NULL);
+    uint32_t a = eq_push(r, EK_SCREEN, 2, "screen_changed", "\"screen\":\"%s\"", "no_face");
+    uint32_t b = eq_push(r, EK_SCREEN, 3, "screen_changed", "\"screen\":\"%s\"", "known");
+    CHECK(eq_pending(r) == 2);
+    CHECK(eq_next(r, 0)->kind == EK_NORMAL);
+    EqSlot *n2 = eq_next(r, eq_next(r, 0)->seq);
+    CHECK(n2 && n2->seq == b && std::string(n2->json).find("known") != std::string::npos && a != b);
+    eq_ack(r, b);
+    uint32_t c2 = eq_push(r, EK_SCREEN, 4, "screen_changed", "\"screen\":\"%s\"", "unknown");   // after an ack: a new one is kept
+    CHECK(eq_pending(r) == 1 && eq_next(r, 0)->seq == c2);
+    delete r;
+  }
   printf(fails ? "%d FAILED\n" : "ALL PASSED\n", fails);
   return fails != 0;
 }

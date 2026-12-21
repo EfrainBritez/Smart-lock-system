@@ -125,7 +125,7 @@ def scenario_step(w: FakeWio, i: int):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--url", default="https://127.0.0.1:8443")
+    ap.add_argument("--url", default="http://127.0.0.1:8080")
     ap.add_argument("--ca", default=str(HERE / "certs" / "ca.pem"))
     ap.add_argument("--token-file", default=str(HERE / "token.txt"))
     ap.add_argument("--period", type=float, default=3.0, help="seconds between syncs")

@@ -390,10 +390,22 @@ def local_ipv4s():
     return sorted(i for i in ips if not i.startswith(("127.", "169.254.")))
 
 
+def broadcast_targets(ip):
+    """Directed broadcast addresses for the usual masks. An iPhone hotspot is 172.20.10.0/28 (broadcast .15),
+    so a plain 'a.b.c.255' is not enough; extra addresses are harmless."""
+    import ipaddress
+    out = []
+    for prefix in (24, 25, 26, 27, 28, 29):
+        b = str(ipaddress.ip_network("%s/%d" % (ip, prefix), strict=False).broadcast_address)
+        if b not in out and b != ip:
+            out.append(b)
+    return out
+
+
 def send_beacons(ips):
     for ip in ips:
-        msg = ("SMARTLOCK %s %d %d" % (ip, config.HTTPS_PORT, config.HTTP_PORT)).encode()
-        targets = ["255.255.255.255", ip.rsplit(".", 1)[0] + ".255"]
+        msg = ("SMARTLOCK %s %d %d" % (ip, config.HTTPS_PORT if config.HTTPS_ENABLED else 0, config.HTTP_PORT)).encode()
+        targets = ["255.255.255.255"] + broadcast_targets(ip)
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
             s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
@@ -453,28 +465,28 @@ def _stop(sig, frame):
 
 async def serve():
     ips = local_ipv4s()
-    pem, key = certs.issue_leaf(config.CERT_DIR, ips)
-
-    https = uvicorn.Server(
-        uvicorn.Config(
-            app,
-            host="0.0.0.0",
-            port=config.HTTPS_PORT,
-            ssl_certfile=str(pem),
-            ssl_keyfile=str(key),
-            log_level="warning",
-            timeout_keep_alive=30,
-            timeout_graceful_shutdown=2,
+    S.servers = []
+    if config.HTTPS_ENABLED:
+        pem, key = certs.issue_leaf(config.CERT_DIR, ips)
+        https = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="0.0.0.0",
+                port=config.HTTPS_PORT,
+                ssl_certfile=str(pem),
+                ssl_keyfile=str(key),
+                log_level="warning",
+                timeout_keep_alive=30,
+                timeout_graceful_shutdown=2,
+            )
         )
-    )
-    https.capture_signals = _no_signals
-    https.config.load()
-    S.ssl_ctx = https.config.ssl
-    if S.ssl_ctx is not None:
-        # The Wio's TLS library is TLS 1.2; do not offer 1.3 to it.
-        S.ssl_ctx.maximum_version = ssl.TLSVersion.TLSv1_2
-
-    S.servers = [https]
+        https.capture_signals = _no_signals
+        https.config.load()
+        S.ssl_ctx = https.config.ssl
+        if S.ssl_ctx is not None:
+            # The Wio's TLS library is TLS 1.2; do not offer 1.3 to it.
+            S.ssl_ctx.maximum_version = ssl.TLSVersion.TLSv1_2
+        S.servers.append(https)
     if config.HTTP_PORT:
         plain = uvicorn.Server(
             uvicorn.Config(
@@ -490,9 +502,12 @@ async def serve():
         S.servers.append(plain)
 
     print("Smart Lock server")
-    print("  page (HTTPS): https://localhost:%d/   (accept the certificate warning once)" % config.HTTPS_PORT)
+    if config.HTTPS_ENABLED:
+        print("  page (HTTPS): https://localhost:%d/   (accept the certificate warning once)" % config.HTTPS_PORT)
     if config.HTTP_PORT:
         print("  page (HTTP) : http://localhost:%d/" % config.HTTP_PORT)
+    for ip in ips:
+        print("  from the phone / other PCs: http://%s:%d/" % (ip, config.HTTP_PORT))
     print("  event log cleared; users kept. Ctrl+C to stop.")
     tasks = [asyncio.create_task(beacon_task()), asyncio.create_task(monitor_task())]
     try:
@@ -506,8 +521,11 @@ def main():
     if not config.TOKEN_FILE.exists() or not config.TOKEN_FILE.read_text().strip():
         print("token.txt is missing. Run:  python make_cert.py")
         return 1
-    if not (config.CERT_DIR / "ca.pem").exists():
+    if config.HTTPS_ENABLED and not (config.CERT_DIR / "ca.pem").exists():
         print("The CA is missing. Run:  python make_cert.py")
+        return 1
+    if not config.HTTPS_ENABLED and not config.HTTP_PORT:
+        print("HTTPS is off and HTTP_PORT is 0: nothing to serve.")
         return 1
     S.token = config.TOKEN_FILE.read_text().strip()
     init_db()

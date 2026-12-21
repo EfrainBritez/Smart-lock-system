@@ -4,22 +4,24 @@
 //   static int  buildSnapshot(char *out, int max, uint32_t seq, uint32_t t);
 //   static void onServerCommand(const SrvCmd *c);
 //   static bool netMayConnect();            // false while a blocking connect would hurt (sampling)
+//   static bool netMayJoin();               // false while WiFi.begin() (blocking, seconds) would hurt
 #pragma once
 #include <rpcWiFi.h>
 #include <WiFiClientSecure.h>
 #include <WiFiUdp.h>
 #include "secrets.h"
 #if __has_include("server_ca.h")
-#include "server_ca.h"
-#else
-#error "server_ca.h is missing. On the PC run: python make_cert.py (folder C4_/server), then rebuild."
+#include "server_ca.h"          // only needed for SMARTLOCK_TLS 2 (HTTPS with a pinned certificate)
 #endif
 
 // ---------------------------------------------------------------------- configuration
 #ifndef SMARTLOCK_TLS
-#define SMARTLOCK_TLS 2        // 2 = HTTPS, certificate pinned to our CA   (default)
-                               // 1 = HTTPS, certificate NOT checked        (only to test the link)
-                               // 0 = plain HTTP on SERVER_HTTP_PORT        (only to test the link)
+#define SMARTLOCK_TLS 0        // 0 = plain HTTP on SERVER_HTTP_PORT        (default, simple: no certificates)
+                               // 1 = HTTPS, certificate NOT checked
+                               // 2 = HTTPS, certificate pinned to our CA   (needs server_ca.h and SMARTLOCK_HTTPS=1)
+#endif
+#if SMARTLOCK_TLS == 2 && !defined(SERVER_CA_PEM)
+#error "SMARTLOCK_TLS 2 needs server_ca.h: run python make_cert.py in C4_/server, or use SMARTLOCK_TLS 0."
 #endif
 #ifndef SERVER_HOST
 #define SERVER_HOST ""         // fixed server IP, used only if no beacon is heard (e.g. "192.168.43.10")
@@ -42,9 +44,16 @@
 #ifndef LIGHT_OK_MS
 #define LIGHT_OK_MS 15000 // the light stays green this long after the last good reply
 #endif
-#ifndef WIFI_JOIN_MS
-#define WIFI_JOIN_MS 15000
+#ifndef SMARTLOCK_NET
+#define SMARTLOCK_NET 1       // 0 = no Wi-Fi at all (use this to check that the plain sketch is fast again)
 #endif
+#ifndef WIFI_JOIN_MS
+#define WIFI_JOIN_MS 8000     // after WiFi.begin() returns, wait this long for the IP address
+#endif
+#ifndef NET_BOOT_DELAY_MS
+#define NET_BOOT_DELAY_MS 4000   // let the camera/UI start before the first (blocking) Wi-Fi join
+#endif
+
 #ifndef BEACON_WAIT_MS
 #define BEACON_WAIT_MS 6000  // wait this long for a beacon before using SERVER_HOST
 #endif
@@ -56,6 +65,11 @@
 #endif
 
 static const uint16_t NET_BACKOFF_MS[] = {1000, 2000, 5000, 10000};
+// WiFi.begin() of the Seeed library BLOCKS until the join succeeds or fails, and a failure can take 80 s or more
+// (measured on the board). So it is only called when a scan has just seen the hotspot, and after a failed
+// join (wrong password / security type) it is retried very rarely.
+static const uint32_t WIFI_NOTSEEN_MS[] = {15000UL, 30000UL, 60000UL, 120000UL};   // hotspot not in the scan
+static const uint32_t WIFI_FAILED_MS[]  = {120000UL, 300000UL, 600000UL};          // joined badly
 
 // ---------------------------------------------------------------------- state
 enum NetPhase : uint8_t { NP_WIFI_OFF = 0, NP_WIFI_JOINING, NP_DISCOVER, NP_READY };
@@ -322,6 +336,62 @@ static bool pollBeacon() {
   return got;
 }
 
+// ---------------------------------------------------------------------- Wi-Fi helpers
+static const char *wlName(int s) {
+  switch (s) {
+    case 0: return "IDLE";            case 1: return "NO_SSID_AVAIL (network not seen)";
+    case 2: return "SCAN_COMPLETED";  case 3: return "CONNECTED";
+    case 4: return "CONNECT_FAILED";  case 5: return "CONNECTION_LOST";
+    case 6: return "DISCONNECTED";    default: return "?";
+  }
+}
+
+// WiFi.status() is a call to the RTL8720DN: ask at most every 400 ms and reuse the answer in between.
+static uint32_t wifiStatMs = 0;
+static bool wifiStatUp = false;
+static bool wifiUp(uint32_t now) {
+  if (now - wifiStatMs >= 400 || wifiStatMs == 0) {
+    wifiStatMs = now ? now : 1;
+    wifiStatUp = (WiFi.status() == WL_CONNECTED);
+  }
+  return wifiStatUp;
+}
+
+// Scan (blocks 2-10 s) and tell whether the hotspot is there. The full list is printed on the first scan only.
+static bool scanListed = false;
+static int32_t netChan = 0;   // 2.4 GHz channel of the hotspot (information only; begin() is called without a channel)
+static bool netScanFor() {
+  Serial.println("NET: scanning for the hotspot (the sketch pauses a few seconds)...");
+  uint32_t t0 = millis();
+  int n = WiFi.scanNetworks();
+  bool seen = false;
+  int bestRssi = -1000;
+  netChan = 0;
+  if (n > 0) {
+    for (int i = 0; i < n && i < 20; i++) {
+      bool me = (WiFi.SSID(i) == WIFI_SSID);
+      if (me) seen = true;
+      if (me && WiFi.channel(i) >= 1 && WiFi.channel(i) <= 14 && WiFi.RSSI(i) > bestRssi) { bestRssi = WiFi.RSSI(i); netChan = WiFi.channel(i); }
+      if (!scanListed || me) {
+        Serial.print("NET:   "); Serial.print(WiFi.SSID(i)); Serial.print("  rssi="); Serial.print(WiFi.RSSI(i));
+        Serial.print("  ch="); Serial.print(WiFi.channel(i)); Serial.print("  enc="); Serial.print((int)WiFi.encryptionType(i));
+        if (me) Serial.print("   <== your hotspot");
+        Serial.println();
+      }
+    }
+  }
+  scanListed = true;
+  WiFi.scanDelete();
+  uint32_t took = millis() - t0;
+  if (took > netMaxBlockMs) netMaxBlockMs = took;
+  Serial.print("NET: scan found "); Serial.print(n); Serial.print(" network(s) in "); Serial.print(took); Serial.println(" ms");
+  if (n <= 0) Serial.println("NET: no network at all: update the RTL8720DN firmware (README_C4.md)");
+  else if (!seen) Serial.println("NET: hotspot NOT visible: turn it on, keep its screen open, use the 2.4 GHz band");
+  else if (netChan) { Serial.print("NET: hotspot seen on the 2.4 GHz channel "); Serial.println(netChan); }
+  else Serial.println("NET: only a 5 GHz copy of the hotspot is visible: enable 'Extend compatibility' on the phone");
+  return seen;
+}
+
 // ---------------------------------------------------------------------- state machine
 static void netBegin() {
   bootId = (uint32_t)micros() ^ ((uint32_t)millis() << 12) ^ 0x5A17u;
@@ -331,41 +401,71 @@ static void netBegin() {
 }
 
 // Call from loop(). Does at most one request per call.
+static uint32_t netJoinTries = 0, netBootMs = 0;
+static uint8_t netSeenFails = 0, netJoinFails = 0;
+
 static void netStep(uint32_t now) {
+#if !SMARTLOCK_NET
+  (void)now;
+  return;
+#else
+  if (netBootMs == 0) netBootMs = now ? now : 1;
   switch (netPhase) {
-    case NP_WIFI_OFF:
+    case NP_WIFI_OFF: {
+      if (now - netBootMs < NET_BOOT_DELAY_MS) return;
       if ((int32_t)(now - netNextTry) < 0) return;
+      if (!netMayJoin()) return;                 // WiFi.begin() blocks: only while nobody is in front of the camera
       if (!radioStarted) {                       // first use: wake the RTL8720DN radio
         WiFi.mode(WIFI_STA);
         WiFi.disconnect();
-        delay(100);
         radioStarted = true;
       }
-      Serial.print("NET: joining Wi-Fi \""); Serial.print(WIFI_SSID); Serial.println("\"");
-      WiFi.begin(WIFI_SSID, WIFI_PASS);
+      if (!netScanFor()) {                       // do not call the 80 s blocking join for a network that is not there
+        uint8_t i = netSeenFails < 3 ? netSeenFails : 3;
+        if (netSeenFails < 3) netSeenFails++;
+        netNextTry = millis() + WIFI_NOTSEEN_MS[i];
+        Serial.print("NET: next scan in "); Serial.print(WIFI_NOTSEEN_MS[i] / 1000); Serial.println(" s");
+        return;
+      }
+      netJoinTries++;
+      Serial.print("NET: joining Wi-Fi \""); Serial.print(WIFI_SSID); Serial.print("\" (attempt ");
+      Serial.print(netJoinTries); Serial.println(", the sketch pauses until this ends, up to ~90 s)");
+      uint32_t t0 = millis();
+      wl_status_t r = WiFi.begin(WIFI_SSID, WIFI_PASS);   // blocking
+      uint32_t took = millis() - t0;
+      Serial.print("NET: WiFi.begin took "); Serial.print(took); Serial.print(" ms, result ");
+      Serial.print((int)r); Serial.print(" "); Serial.println(wlName((int)r));
+      if (took > netMaxBlockMs) netMaxBlockMs = took;
+      wifiStatMs = 0;
+      netSince = millis();
       netPhase = NP_WIFI_JOINING;
-      netSince = now;
+      if (r == WL_CONNECT_FAILED) netSince = now - WIFI_JOIN_MS - 1;   // no point in waiting for an IP
       return;
+    }
 
     case NP_WIFI_JOINING:
-      if (WiFi.status() == WL_CONNECTED) {
-        Serial.print("NET: Wi-Fi connected, IP "); Serial.println(WiFi.localIP());
+      if (wifiUp(now)) {
+        Serial.print("NET: Wi-Fi connected, IP "); Serial.print(WiFi.localIP());
+        Serial.print(", rssi "); Serial.println(WiFi.RSSI());
         if (!beaconOpen) beaconOpen = beaconUdp.begin(BEACON_PORT);
         netPhase = NP_DISCOVER;
         netSince = now;
         netBackoff = 0;
+        netJoinTries = 0;
+        netSeenFails = netJoinFails = 0;
       } else if (now - netSince > WIFI_JOIN_MS) {
         WiFi.disconnect();
-        uint8_t i = netBackoff < 3 ? netBackoff : 3;
-        netNextTry = now + NET_BACKOFF_MS[i];
-        if (netBackoff < 3) netBackoff++;
-        netLog("Wi-Fi join timed out (is the hotspot on?)");
+        uint8_t i = netJoinFails < 2 ? netJoinFails : 2;
+        if (netJoinFails < 2) netJoinFails++;
+        netNextTry = millis() + WIFI_FAILED_MS[i];
+        Serial.print("NET: Wi-Fi join FAILED, next try in "); Serial.print(WIFI_FAILED_MS[i] / 1000);
+        Serial.println(" s. Check password, WPA2 (not WPA3), 2.4 GHz; run wifi_test.");
         netPhase = NP_WIFI_OFF;
       }
       return;
 
     case NP_DISCOVER:
-      if (WiFi.status() != WL_CONNECTED) { netPhase = NP_WIFI_OFF; netNextTry = now; return; }
+      if (!wifiUp(now)) { netPhase = NP_WIFI_OFF; netNextTry = now + 2000; return; }
       if (now - beaconPollMs >= 200) {
         beaconPollMs = now;
         pollBeacon();
@@ -385,11 +485,11 @@ static void netStep(uint32_t now) {
   }
 
   // NP_READY
-  if (WiFi.status() != WL_CONNECTED) {
+  if (!wifiUp(now)) {
     netClose();
     netLog("Wi-Fi lost");
     netPhase = NP_WIFI_OFF;
-    netNextTry = now;
+    netNextTry = now + 2000;
     return;
   }
   if (now - beaconPollMs >= 1000) {            // learn about a changed PC address
@@ -408,4 +508,5 @@ static void netStep(uint32_t now) {
     lastSyncMs = now;
     netExchange(now, false);
   }
+#endif  // SMARTLOCK_NET
 }

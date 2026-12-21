@@ -1,6 +1,6 @@
 """Automatic check of the server with a fake Wio. Start server.py first.
 
-    python selftest.py [--url https://127.0.0.1:8443]
+    python selftest.py [--url http://127.0.0.1:8080]
 """
 import argparse, json, ssl, sys, threading, time, urllib.request, urllib.error
 from pathlib import Path
@@ -8,7 +8,7 @@ import simulate_wio as sim
 
 HERE = Path(__file__).resolve().parent
 ap = argparse.ArgumentParser()
-ap.add_argument("--url", default="https://127.0.0.1:8443")
+ap.add_argument("--url", default="http://127.0.0.1:8080")
 args = ap.parse_args()
 ctx = ssl.create_default_context(cafile=str(HERE / "certs" / "ca.pem")) if args.url.startswith("https") else None
 ok = True

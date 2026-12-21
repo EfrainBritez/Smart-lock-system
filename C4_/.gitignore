@@ -5,3 +5,5 @@ server/certs/
 server/smartlock.db
 server/smartlock.db-*
 server/__pycache__/
+wifi_test/secrets.h
+wifi_min/secrets.h

@@ -1,5 +1,5 @@
 "use strict";
-/* Smart Lock web page: event log, Wio mirror placeholder, users. */
+/* Smart Lock web page: event log, Wio interface (same screens and sprites as the Wio), users. */
 
 const $ = (id) => document.getElementById(id);
 const NUM_USERS = 8;
@@ -215,27 +215,163 @@ function setServerLost(lost) {
 
 setInterval(() => { $("clock").textContent = clock(Date.now() / 1000); }, 1000);
 
-/* ------------------------------------------------------------------ Wio mirror
-   Milestone M5 will draw the real pixel-art screens here. Until then the canvas
-   shows the connection state and the name of the screen the Wio reports. */
+/* ------------------------------------------------------------------ Wio interface
+   The Wio reports which screen it shows (hidden event screen_changed). This page redraws the same
+   screen with the same pixel-art sprites (sprites.js, generated from the sketch), animated like the
+   real one. It is view-only: no image and no embedding ever reaches the page. */
 let screenState = {};
 const cv = $("screen");
 const cx = cv.getContext("2d");
+cx.imageSmoothingEnabled = false;
+
+const rgb = (r, g, b) => "rgb(" + r + "," + g + "," + b + ")";
+function box(x, y, w, h, c) { cx.fillStyle = c; cx.fillRect(x, y, w, h); }
+
+function sprite(name, x, y, sc) {
+  const s = SPR[name];
+  for (let j = 0; j < s.h; j++)
+    for (let i = 0; i < s.w; i++) {
+      const c = s.px.charCodeAt(j * s.w + i) - 48;
+      if (c) box(x + i * sc, y + j * sc, sc, sc, s.pal[c]);
+    }
+}
+
+// Same layout as the TFT font 1: 6 x 8 px cell times size, centred on cx. Press Start 2P squeezed to 75 %.
+function text(str, ccx, y, size, col, shadow) {
+  cx.save();
+  cx.font = (8 * size) + "px 'Press Start 2P'";
+  cx.textBaseline = "top"; cx.textAlign = "center";
+  cx.translate(ccx, y); cx.scale(0.75, 1);
+  if (shadow) { cx.fillStyle = shadow; cx.fillText(str, 2 / 0.75, 2); }
+  cx.fillStyle = col; cx.fillText(str, 0, 0);
+  cx.restore();
+}
+
+function frame(outer, inner) {
+  box(0, 0, 320, 2, outer); box(0, 238, 320, 2, outer); box(0, 0, 2, 240, outer); box(318, 0, 2, 240, outer);
+  box(2, 2, 316, 2, inner); box(2, 236, 316, 2, inner); box(2, 2, 2, 236, inner); box(316, 2, 2, 236, inner);
+}
+
+function brackets(x0, y0, x1, y1, arm, t, c) {
+  box(x0, y0, arm, t, c); box(x0, y0, t, arm, c);
+  box(x1 - arm, y0, arm, t, c); box(x1 - t, y0, t, arm, c);
+  box(x0, y1 - t, arm, t, c); box(x0, y1 - arm, t, arm, c);
+  box(x1 - arm, y1 - t, arm, t, c); box(x1 - t, y1 - arm, t, arm, c);
+}
+
+const SCREENS = {
+  waiting(st, now) {
+    box(0, 0, 320, 240, rgb(14, 22, 48));
+    frame(rgb(70, 110, 220), rgb(30, 50, 120));
+    for (let i = 0; i < 14; i++) box((i * 97 + 31) % 280 + 20, (i * 53 + 17) % 190 + 14, 3, 3, rgb(60, 80, 150));
+    sprite("CAM", 112, 44, 6);
+    text("WAITING FOR", 160, 128, 3, rgb(220, 235, 255), rgb(20, 40, 110));
+    text("CAMERA", 160, 158, 3, rgb(120, 190, 255), rgb(20, 40, 110));
+    const f = Math.floor(now / 350);
+    box(112 + 72, 44 + 24, 12, 6, (Math.floor(f / 2) % 2) ? rgb(255, 60, 60) : rgb(90, 20, 30));
+    const active = f % 4;
+    for (let i = 0; i < 3; i++) box(131 + i * 24, 196, 10, 10, i < active ? rgb(120, 190, 255) : rgb(34, 52, 100));
+  },
+  no_face(st, now) {
+    box(0, 0, 320, 240, rgb(20, 26, 38));
+    frame(rgb(70, 80, 100), rgb(36, 44, 60));
+    const f = Math.floor(now / 600);
+    brackets(52, 22, 268, 178, 28, 6, (f % 2) ? rgb(230, 235, 245) : rgb(70, 80, 100));
+    sprite("GHOST", 118, 40, 6);
+    text("NO FACE", 160, 192, 3, rgb(200, 210, 225), rgb(8, 10, 16));
+  },
+  unknown(st, now) {
+    box(0, 0, 320, 240, rgb(48, 10, 18));
+    const fb = Math.floor(now / 150);
+    for (let band = 0; band < 2; band++) {
+      const y0 = band ? 228 : 0;
+      for (let r = 0; r < 3; r++) {
+        const off = (r * 4 + (band ? -fb : fb) * 4) & 31;
+        for (let x = -32; x < 320; x += 32) {
+          box(x + off, y0 + r * 4, 16, 4, rgb(210, 40, 55));
+          box(x + off + 16, y0 + r * 4, 16, 4, rgb(34, 6, 12));
+        }
+      }
+    }
+    sprite("SPY", 100, 22, 6);
+    if (Math.floor(now / 500) % 2 === 0) sprite("QMARK", 222, 34, 5);
+    text("UNKNOWN", 160, 130, 3, rgb(255, 225, 225), rgb(110, 10, 25));
+    if (st.score !== undefined) text("SIMILARITY " + Number(st.score).toFixed(2), 160, 170, 2, rgb(255, 150, 150));
+    text("NOT ENROLLED", 160, 198, 2, rgb(255, 200, 80));
+  },
+  known(st, now) {
+    box(0, 0, 320, 240, rgb(8, 38, 26));
+    frame(rgb(60, 220, 110), rgb(24, 110, 60));
+    text("PERSON DETECTED", 160, 14, 2, rgb(150, 255, 170), rgb(4, 20, 12));
+    sprite("HAPPY", 120, 36, 5);
+    sprite("CHECK", 190, 92, 3);
+    const nm = String(st.name || "?");
+    const size = Math.max(1, Math.min(4, Math.floor(296 / (6 * Math.max(1, nm.length)))));
+    text(nm, 160, 128 + (4 - size) * 4, size, rgb(255, 255, 255), rgb(10, 70, 40));
+    const sc = Math.max(0, Math.min(1, Number(st.score) || 0));
+    const filled = Math.floor(sc * 20 + 0.5);
+    for (let i = 0; i < 20; i++) box(21 + i * 14, 174, 12, 14, i < filled ? rgb(80, 255, 120) : rgb(20, 70, 50));
+    text("SIMILARITY " + sc.toFixed(2), 160, 198, 2, rgb(150, 255, 170));
+    const f = Math.floor(now / 300), SX = [88, 226, 96], SY = [50, 44, 100];
+    for (let i = 0; i < 3; i++) {
+      const phase = (f + i) % 3;
+      if (phase === 1) sprite("SPARK", SX[i] + 3, SY[i] + 3, 2);
+      if (phase === 2) sprite("SPARK", SX[i], SY[i], 3);
+    }
+  },
+  menu(st) {
+    box(0, 0, 320, 240, rgb(14, 22, 48));
+    frame(rgb(90, 150, 255), rgb(30, 60, 130));
+    text("ENROLL PERSON", 160, 14, 2, rgb(170, 200, 255), rgb(4, 8, 20));
+    const nm = String(st.name || "?");
+    text(nm, 160, 52, nm.length <= 12 ? 4 : 2, rgb(255, 255, 255), rgb(10, 30, 70));
+    text(st.enrolled ? "ENROLLED (" + st.samples + ")" : "EMPTY SLOT", 160, 106, 2, st.enrolled ? rgb(255, 210, 90) : rgb(120, 255, 160));
+    text("LEFT/RIGHT: PERSON", 160, 146, 2, rgb(170, 200, 255));
+    text("PRESS: START  UP: EXIT", 160, 168, 2, rgb(170, 200, 255));
+    text("HOLD PRESS = DELETE", 160, 190, 2, rgb(255, 140, 140));
+    if (!st.sd) text("NO SD CARD: NOT SAVED AT POWER-OFF", 160, 218, 1, rgb(255, 200, 80));
+  },
+  enrolling(st) {
+    box(0, 0, 320, 240, rgb(14, 22, 48));
+    frame(rgb(255, 200, 60), rgb(130, 90, 20));
+    text("ENROLLING " + (st.name || ""), 160, 14, 2, rgb(255, 225, 140), rgb(30, 20, 4));
+    sprite("CAM", 112, 50, 6);
+    text("LOOK AT THE CAMERA", 160, 140, 2, rgb(255, 255, 255));
+    text("TURN YOUR HEAD SLIGHTLY", 160, 162, 2, rgb(170, 200, 255));
+    text("PRESS: CANCEL", 160, 216, 1, rgb(255, 140, 140));
+    const of = st.of || 20, w = Math.floor(296 / of);
+    for (let i = 0; i < of; i++) box(12 + i * w, 188, w - 2, 14, i < (st.n || 0) ? rgb(255, 200, 60) : rgb(50, 44, 24));
+  },
+  message(st) {
+    const col = st.ok ? rgb(120, 255, 160) : rgb(255, 200, 80);
+    box(0, 0, 320, 240, rgb(14, 22, 48));
+    frame(col, rgb(30, 40, 70));
+    text(st.l1 || "", 160, 90, 3, rgb(255, 255, 255), rgb(4, 8, 20));
+    if (st.l2) text(st.l2, 160, 136, 2, col);
+  },
+};
 
 function drawScreen() {
-  cx.imageSmoothingEnabled = false;
-  cx.fillStyle = "#0E1630"; cx.fillRect(0, 0, 320, 240);
-  cx.fillStyle = "#16224A"; cx.fillRect(8, 8, 304, 224);
-  cx.strokeStyle = "#3A4D94"; cx.lineWidth = 4; cx.strokeRect(8, 8, 304, 224);
-  cx.font = "10px 'Press Start 2P'"; cx.textAlign = "center"; cx.fillStyle = "#E8ECFF";
-  cx.fillText(online ? "WIO CONNECTED" : "WIO OFFLINE", 160, 104);
-  cx.fillStyle = "#8A96C8";
-  cx.fillText(online ? (screenState.screen ? "SCREEN: " + String(screenState.screen).toUpperCase() : "") : "WAITING FOR WIO", 160, 128);
-  cx.fillText("MIRROR COMES IN M5", 160, 196);
+  const now = performance.now();
+  const fn = SCREENS[screenState.screen];
+  if (!fn) {
+    box(0, 0, 320, 240, rgb(14, 22, 48));
+    frame(rgb(70, 110, 220), rgb(30, 50, 120));
+    text(online ? "WAITING FOR WIO" : "WIO OFFLINE", 160, 108, 2, rgb(170, 200, 255));
+  } else {
+    fn(screenState, now);
+  }
+  if (!online) {                                   // the Wio is not reporting: dim the last known screen
+    cx.globalAlpha = 0.65; box(0, 0, 320, 240, rgb(8, 10, 20)); cx.globalAlpha = 1;
+    if (fn) text("WIO OFFLINE", 160, 108, 3, rgb(255, 120, 130), rgb(20, 4, 8));
+  }
   // connection light, top-right, same place as on the Wio
-  cx.fillStyle = online ? "#3CDC6E" : "#FF4B5C";
-  cx.fillRect(320 - 8 - 8 - 6, 14, 8, 8);
+  box(304, 6, 10, 10, rgb(8, 10, 20));
+  box(305, 7, 8, 8, online ? rgb(60, 220, 110) : rgb(255, 75, 92));
 }
+
+if (document.fonts && document.fonts.load) document.fonts.load("16px 'Press Start 2P'").then(drawScreen);
+setInterval(drawScreen, 100);                      // the animations run at the same pace as on the Wio
 
 /* ------------------------------------------------------------------ live stream */
 function connect() {

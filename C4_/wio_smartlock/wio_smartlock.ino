@@ -22,12 +22,12 @@
   CONNECTION LIGHT (top-right corner of every screen)
     green = the server answered in the last 15 s, red = not connected.
 
-  CONTROLS (stage 1: unchanged; the joystick-only menu comes in the next stage)
-    Running:          A = open enrollment
-    Enrollment:       B = next person (1..8)   A = start (takes ~20 samples while you face the camera)
-                      C = exit                 hold C 1.5 s = delete that person
-    While sampling:   C = cancel
-    Joystick UP/DOWN (any screen): threshold +0.01 / -0.01
+  CONTROLS: the 5-way joystick only (the Wio can sit in a case that hides the three top buttons)
+    Detection screen: PRESS = open the enrollment menu     UP / DOWN = threshold +0.01 / -0.01
+    Enrollment menu:  LEFT / RIGHT = choose person         PRESS = start (about 20 samples, face the camera)
+                      HOLD PRESS 1.5 s = delete that person     UP or DOWN = exit
+                      Without any input for 3 s the Detection screen comes back.
+    While sampling:   PRESS or UP = cancel
 
   FROM THE WEB PAGE (served by the PC)
     Rename or delete an enrolled user. The change reaches the Wio within a few seconds.
@@ -81,7 +81,7 @@
 #define THR_MAX       0.90f
 #define ENROLL_N      20           // samples per person
 #define ENROLL_TIMEOUT_MS 60000
-#define SELECT_TIMEOUT_MS 20000
+#define SELECT_TIMEOUT_MS 3000       // menu without any joystick input for this long -> Detection screen
 #define HOLD_DELETE_MS    1500
 #define DB_PATH       "/fcdb.bin"
 #ifndef HEARTBEAT_MS
@@ -308,8 +308,9 @@ static float enrollSum[FC_DIM];
 static uint32_t modeSince = 0, msgUntil = 0;
 
 // buttons
-static Btn bA = {WIO_KEY_A, false, 0, false}, bB = {WIO_KEY_B, false, 0, false}, bC = {WIO_KEY_C, false, 0, false};
 static Btn bU = {WIO_5S_UP, false, 0, false}, bD = {WIO_5S_DOWN, false, 0, false};
+static Btn bL = {WIO_5S_LEFT, false, 0, false}, bR = {WIO_5S_RIGHT, false, 0, false}, bP = {WIO_5S_PRESS, false, 0, false};
+static bool pArmed = false, pPrev = false;   // PRESS went down while the menu was open / was down on the last pass
 
 // threshold overlay
 static uint32_t thrShownUntil = 0;
@@ -332,12 +333,18 @@ static uint8_t doneCmdN = 0;
 static int buildSnapshot(char *out, int max, uint32_t seq, uint32_t t);
 static void onServerCommand(const SrvCmd *c);
 static bool netMayConnect();
+static bool netMayJoin();
+static void emitScreen();
 static void netConfirmCommand(uint32_t id);
 
 #define EV0(name)          eq_push(&eq, EK_NORMAL, millis(), name, NULL)
 #define EVF(name, ...)     eq_push(&eq, EK_NORMAL, millis(), name, __VA_ARGS__)
 #define EVH(...)           eq_push(&eq, EK_HEARTBEAT, millis(), "heartbeat", __VA_ARGS__)
 
+// ---- Network switches: remove the // of a line to use it (they must stay ABOVE the include) ----
+// #define SMARTLOCK_NET 0      // no Wi-Fi at all: to check that recognition is fast without the network
+// #define SMARTLOCK_TLS 2      // default is 0 = plain HTTP (no certificates). 1/2 = HTTPS: server needs SMARTLOCK_HTTPS=1
+// #define SERVER_HOST "192.168.43.10"   // PC address, used only if the beacon is never heard
 #include "smartlock_net.h"
 
 // ====================================================================== recognition core
@@ -685,10 +692,11 @@ static void ui_select_draw() {
   if (db.p[selIdx].used) snprintf(b, sizeof(b), "ENROLLED (%d)", (int)db.p[selIdx].n);
   else snprintf(b, sizeof(b), "EMPTY SLOT");
   px_text(b, 160, 106, 2, db.p[selIdx].used ? UI_RGB(255, 210, 90) : UI_RGB(120, 255, 160), 0xFFFF);
-  px_text("A: START   B: NEXT", 160, 146, 2, UI_RGB(170, 200, 255), 0xFFFF);
-  px_text("C: EXIT", 160, 168, 2, UI_RGB(170, 200, 255), 0xFFFF);
-  px_text("HOLD C = DELETE", 160, 190, 2, UI_RGB(255, 140, 140), 0xFFFF);
+  px_text("LEFT/RIGHT: PERSON", 160, 146, 2, UI_RGB(170, 200, 255), 0xFFFF);
+  px_text("PRESS: START  UP: EXIT", 160, 168, 2, UI_RGB(170, 200, 255), 0xFFFF);
+  px_text("HOLD PRESS = DELETE", 160, 190, 2, UI_RGB(255, 140, 140), 0xFFFF);
   if (!sdOk) px_text("NO SD CARD: NOT SAVED AT POWER-OFF", 160, 218, 1, UI_RGB(255, 200, 80), 0xFFFF);
+  emitScreen();
 }
 
 static void ui_enroll_draw() {
@@ -702,7 +710,7 @@ static void ui_enroll_draw() {
   PX_SPRITE(CAM, 112, 50, 6);
   px_text("LOOK AT THE CAMERA", 160, 140, 2, UI_RGB(255, 255, 255), 0xFFFF);
   px_text("TURN YOUR HEAD SLIGHTLY", 160, 162, 2, UI_RGB(170, 200, 255), 0xFFFF);
-  px_text("C: CANCEL", 160, 216, 1, UI_RGB(255, 140, 140), 0xFFFF);
+  px_text("PRESS: CANCEL", 160, 216, 1, UI_RGB(255, 140, 140), 0xFFFF);
 }
 
 static void ui_enroll_bar() {
@@ -719,10 +727,58 @@ static void ui_msg_draw(const char *l1, const char *l2, uint16_t col) {
   if (l2) px_text(l2, 160, 136, 2, col, 0xFFFF);
 }
 
+static char msgL1[24] = "", msgL2[26] = "";
+static bool msgOk = false;
+
 static void showMsg(const char *l1, const char *l2, uint16_t col, uint32_t ms) {
   ui_msg_draw(l1, l2, col);
   mode = M_MSG;
   msgUntil = millis() + ms;
+  strncpy(msgL1, l1 ? l1 : "", sizeof(msgL1) - 1); msgL1[sizeof(msgL1) - 1] = 0;
+  strncpy(msgL2, l2 ? l2 : "", sizeof(msgL2) - 1); msgL2[sizeof(msgL2) - 1] = 0;
+  msgOk = (col == UI_RGB(120, 255, 160));
+  emitScreen();
+}
+
+// What the Wio shows now, as a hidden event: the web page redraws the same screen with the same sprites.
+// Only the newest unsent state is kept (EK_SCREEN). No image and no vector is ever sent, only names and scores.
+static void jsSafe(char *t) { for (; *t; t++) if (*t == '"' || *t == '\\') *t = '_'; }
+
+static void emitScreen() {
+  static char last[150] = "";
+  char b[150], nm[25];
+  switch (mode) {
+    case M_RUN:
+      if (shown == S_KNOWN) {
+        ui_clean(shownIdx >= 0 ? db.p[shownIdx].name : "?", nm, sizeof(nm)); jsSafe(nm);
+        snprintf(b, sizeof(b), "\"screen\":\"known\",\"name\":\"%s\",\"score\":%s", nm, scoreTxt[0] ? scoreTxt : "0");
+      } else if (shown == S_UNKNOWN) {
+        snprintf(b, sizeof(b), "\"screen\":\"unknown\",\"score\":%s", scoreTxt[0] ? scoreTxt : "0");
+      } else if (shown == S_NO_FACE) {
+        snprintf(b, sizeof(b), "\"screen\":\"no_face\"");
+      } else {
+        snprintf(b, sizeof(b), "\"screen\":\"waiting\"");
+      }
+      break;
+    case M_SELECT:
+      ui_clean(db.p[selIdx].name, nm, sizeof(nm)); jsSafe(nm);
+      snprintf(b, sizeof(b), "\"screen\":\"menu\",\"user\":%d,\"name\":\"%s\",\"enrolled\":%d,\"samples\":%d,\"sd\":%d",
+               selIdx + 1, nm, db.p[selIdx].used ? 1 : 0, db.p[selIdx].used ? (int)db.p[selIdx].n : 0, sdOk ? 1 : 0);
+      break;
+    case M_ENROLL:
+      ui_clean(db.p[enrollIdx].name, nm, sizeof(nm)); jsSafe(nm);
+      snprintf(b, sizeof(b), "\"screen\":\"enrolling\",\"name\":\"%s\",\"n\":%d,\"of\":%d", nm, enrollN, ENROLL_N);
+      break;
+    default: {                                    // M_MSG
+      char l1[24], l2[26];
+      ui_clean(msgL1, l1, sizeof(l1)); jsSafe(l1);
+      ui_clean(msgL2, l2, sizeof(l2)); jsSafe(l2);
+      snprintf(b, sizeof(b), "\"screen\":\"message\",\"l1\":\"%s\",\"l2\":\"%s\",\"ok\":%d", l1, l2, msgOk ? 1 : 0);
+    }
+  }
+  if (strcmp(b, last) == 0) return;               // nothing new
+  strcpy(last, b);
+  eq_push(&eq, EK_SCREEN, millis(), "screen_changed", "%s", b);
 }
 
 // ====================================================================== I2C link with the camera
@@ -969,6 +1025,7 @@ static void setShown(Shown s, int idx, bool beep) {
   if (!changed) return;
   presenceEvents(oldS, oldIdx, s, idx);
   drawRun();
+  emitScreen();
   if (s == S_KNOWN) {
     Serial.print("MATCH,"); Serial.print(db.p[idx].name); Serial.print(","); Serial.println(scoreTxt);
   } else if (s == S_UNKNOWN) {
@@ -994,6 +1051,7 @@ static void enterRun() {
   shown = camLive ? S_NO_FACE : S_WAITING;
   shownIdx = -1;
   drawRun();
+  emitScreen();
 }
 
 static void applyTracker() {
@@ -1047,6 +1105,7 @@ static void enterSelect() {
   mode = M_SELECT;
   modeSince = millis();
   ui_select_draw();
+  emitScreen();
 }
 
 static void enrollCancelled(const char *reason) {
@@ -1068,6 +1127,7 @@ static void startEnroll() {
   lastSeq = 0xFFFFFFFF;               // accept the next vector even if its number repeats
   ui_enroll_draw();
   ui_enroll_bar();
+  emitScreen();
 }
 
 static void finishEnroll() {
@@ -1093,6 +1153,7 @@ static void enrollStep(uint32_t now, bool gotVec) {
     tone(WIO_BUZZER, 2200, 40);
     ui_enroll_bar();
     if (enrollN >= ENROLL_N) { finishEnroll(); return; }
+    if (enrollN % 4 == 0) emitScreen();                  // progress for the web page, every 4 samples
   }
   if (!camLive) {
     enrollCancelled("no_camera");
@@ -1106,13 +1167,14 @@ static void enrollStep(uint32_t now, bool gotVec) {
 // ====================================================================== users: delete / rename / web commands
 // What is on screen may belong to a user that was just changed.
 static void refreshAfterUserChange(int i, bool deleted) {
-  if (mode == M_SELECT) { ui_select_draw(); return; }
+  if (mode == M_SELECT) { ui_select_draw(); emitScreen(); return; }
   if (mode != M_RUN) return;
   if (deleted && shownIdx == i) {
     resetTracker();
     setShown(S_NO_FACE, -1, false);
   } else if (shown == S_KNOWN && shownIdx == i) {
     drawRun();                                   // show the new name
+    emitScreen();
   }
 }
 
@@ -1177,8 +1239,13 @@ static int buildSnapshot(char *out, int max, uint32_t seq, uint32_t t) {
   return n;
 }
 
+// Joining the hotspot and opening a new TLS connection both block the sketch (the Seeed library waits inside
+// the call). Do them only while the Detection screen shows no face, never while enrolling or in the menu.
+static bool netMayJoin() {
+  return mode == M_RUN && (shown == S_NO_FACE || shown == S_WAITING);
+}
 static bool netMayConnect() {
-  return mode != M_ENROLL;                       // a blocking TLS connect would disturb the sampling
+  return netMayJoin();
 }
 
 // ====================================================================== buttons
@@ -1205,41 +1272,41 @@ static void thrChange(float d) {
 }
 
 static void buttons(uint32_t now) {
-  bool a = pressed(bA, now), b = pressed(bB, now), c = pressed(bC, now);
   bool up = pressed(bU, now), dn = pressed(bD, now);
-
-  if (up) thrChange(+0.01f);
-  if (dn) thrChange(-0.01f);
+  bool lf = pressed(bL, now), rt = pressed(bR, now);
+  bool pr = pressed(bP, now);
+  bool released = pPrev && !bP.down;             // PRESS let go on this pass
+  pPrev = bP.down;
 
   switch (mode) {
     case M_RUN:
-      if (a) enterSelect();
+      if (pr) { pArmed = false; enterSelect(); }
+      else if (up) thrChange(+0.01f);
+      else if (dn) thrChange(-0.01f);
       break;
     case M_SELECT:
-      if (a || b || c) modeSince = now;
-      if (b) { selIdx = (selIdx + 1) % FC_MAX_PEOPLE; ui_select_draw(); }
-      if (a) startEnroll();
-      // C: exit on release; hold 1.5 s = delete the selected person
-      if (bC.down && !bC.fired && now - bC.since >= HOLD_DELETE_MS) {
-        bC.fired = true;
+      if (up || dn || lf || rt || pr || bP.down) modeSince = now;     // any input restarts the 3 s countdown
+      if (up || dn) { pArmed = false; enterRun(); break; }            // exit
+      if (lf) { selIdx = (selIdx + FC_MAX_PEOPLE - 1) % FC_MAX_PEOPLE; ui_select_draw(); }
+      if (rt) { selIdx = (selIdx + 1) % FC_MAX_PEOPLE; ui_select_draw(); }
+      if (pr) pArmed = true;                                          // ignores the press that opened the menu
+      if (pArmed && bP.down && !bP.fired && now - bP.since >= HOLD_DELETE_MS) {   // hold PRESS = delete
+        bP.fired = true;
         if (db.p[selIdx].used) deleteUser(selIdx, "wio", 0);
         ui_select_draw();
       }
+      if (released) {
+        bool start = pArmed && !bP.fired;                             // a short press, released: start
+        pArmed = false;
+        if (start) startEnroll();
+      }
       break;
     case M_ENROLL:
-      if (c) { enrollCancelled("button"); showMsg("CANCELLED", NULL, UI_RGB(255, 200, 80), 1000); }
+      if (pr || up) { enrollCancelled("button"); showMsg("CANCELLED", NULL, UI_RGB(255, 200, 80), 1000); }
       break;
     case M_MSG:
       break;
   }
-}
-
-// true once when C is released after a short press (no delete)
-static bool cReleasedShort() {
-  static bool wasDown = false;
-  bool r = wasDown && !bC.down && !bC.fired;
-  wasDown = bC.down;
-  return r;
 }
 
 // ====================================================================== setup / loop
@@ -1247,11 +1314,11 @@ void setup() {
   Serial.begin(115200);
   netBegin();                                    // event queue + Wi-Fi radio (joins the hotspot in loop())
   pinMode(WIO_BUZZER, OUTPUT);
-  pinMode(WIO_KEY_A, INPUT_PULLUP);
-  pinMode(WIO_KEY_B, INPUT_PULLUP);
-  pinMode(WIO_KEY_C, INPUT_PULLUP);
   pinMode(WIO_5S_UP, INPUT_PULLUP);
   pinMode(WIO_5S_DOWN, INPUT_PULLUP);
+  pinMode(WIO_5S_LEFT, INPUT_PULLUP);
+  pinMode(WIO_5S_RIGHT, INPUT_PULLUP);
+  pinMode(WIO_5S_PRESS, INPUT_PULLUP);
 
   tft.begin();
   tft.setRotation(3);
@@ -1270,6 +1337,7 @@ void setup() {
   lastFramesMs = millis();
   shown = S_WAITING;
   drawRun();
+  emitScreen();
   Serial.print("Smart Lock: people="); Serial.print(fc_people_count(&db));
   Serial.print(" threshold="); Serial.println(thr);
 
@@ -1293,7 +1361,7 @@ void loop() {
       animateRun();
       break;
     case M_SELECT:
-      if (cReleasedShort() || now - modeSince > SELECT_TIMEOUT_MS) enterRun();
+      if (now - modeSince > SELECT_TIMEOUT_MS) enterRun();
       break;
     case M_ENROLL:
       enrollStep(now, gotVec);
@@ -1302,8 +1370,6 @@ void loop() {
       if (now > msgUntil) enterRun();
       break;
   }
-  cReleasedShort();   // keeps its state current in the other modes
-
   netStep(millis());                  // Wi-Fi: at most one short request per pass
 
   if (now - hbMs >= HEARTBEAT_MS) {

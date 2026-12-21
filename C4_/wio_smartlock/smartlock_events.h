@@ -14,7 +14,7 @@
 #define EQ_SLOTS     32
 #define EQ_JSON_MAX  200     // one serialized event, including the braces
 
-enum EqKind : uint8_t { EK_NORMAL = 0, EK_HEARTBEAT = 1, EK_SNAPSHOT = 2 };
+enum EqKind : uint8_t { EK_NORMAL = 0, EK_HEARTBEAT = 1, EK_SNAPSHOT = 2, EK_SCREEN = 3 };   // EK_SCREEN: only the newest is kept
 
 struct EqSlot {
   uint32_t seq;              // 0 = free slot
@@ -53,6 +53,9 @@ static int eq_free_slot(EventQueue *q) {
 // surrounding braces, e.g. "\"user\":%d,\"score\":%.2f". Returns the seq, or 0 if it did not fit.
 static uint32_t eq_push(EventQueue *q, uint8_t kind, uint32_t nowMs, const char *name,
                         const char *fields, ...) {
+  if (kind == EK_SCREEN)                 // a newer screen state replaces the one still waiting to be sent
+    for (int k = 0; k < EQ_SLOTS; k++)
+      if (q->slot[k].seq > q->acked && q->slot[k].kind == EK_SCREEN) q->slot[k].seq = 0;
   int i = eq_free_slot(q);
   EqSlot *s = &q->slot[i];
   s->seq = q->nextSeq++;

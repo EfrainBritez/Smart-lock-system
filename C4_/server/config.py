@@ -13,10 +13,11 @@ def _int(name, default):
     return int(os.environ.get("SMARTLOCK_" + name, default))
 
 
-# HTTPS port: browser and Wio (pinned certificate).
+# HTTPS is OFF by default: the page and the Wio use plain HTTP on HTTP_PORT, no certificates needed.
+# Set SMARTLOCK_HTTPS=1 (after python make_cert.py) to also serve HTTPS on HTTPS_PORT.
+HTTPS_ENABLED = _int("HTTPS", 0) == 1
 HTTPS_PORT = _int("HTTPS_PORT", 8443)
-# Plain-HTTP port, for debugging and as a fallback if TLS does not work on the Wio.
-# Set to 0 to disable it.
+# Plain-HTTP port: the page and the Wio. Must not be 0 while HTTPS is off.
 HTTP_PORT = _int("HTTP_PORT", 8080)
 # UDP port of the discovery beacon ("SMARTLOCK <ip> <https_port> <http_port>").
 BEACON_PORT = _int("BEACON_PORT", 47474)
