@@ -1,0 +1,7 @@
+# C4 connectivity: private values and generated runtime files. Never commit these.
+wio_smartlock/secrets.h
+server/token.txt
+server/certs/
+server/smartlock.db
+server/smartlock.db-*
+server/__pycache__/

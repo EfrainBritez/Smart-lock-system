@@ -135,7 +135,7 @@ python face_system.py --source grove --grove-port COM5 recognize --wio-port COM7
 | **C1** | Exportar, cuantizar a int8, pasar por Vela y evaluar en Python | No | ✅ Hecha |
 | **C2** | Compilar y grabar el ejemplo `tflm_fd_fm` sin cambios; medir memoria | Sí | ✅ Grabado y funcionando (`C2_/Grove.log`, 3 nov) |
 | **C3** | Integrar MobileFaceNet al firmware; enviar el vector por serial y compararlo con la referencia de C1 | Sí | 🟡 C3a ✅ · C3b ✅ (TPR@FAR=1 % 0.196 sin alinear) · C3c ✅ alineación (float32: TPR 0.76) · C3d ✅ estable (7 min, 0 reinicios) · falta medir la precisión en el Grove (int8) |
-| **C4** | Grove ↔ Wio por **I2C** (esclavo `0x62` en la cámara); BD y comparación en el Wio; quitar la PC | Sí | 🟡 Enlace I2C ✅ (vector completo leído por el Wio) · sketch autónomo escrito, sin probar en hardware |
+| **C4** | Grove ↔ Wio por **I2C** (esclavo `0x62` en la cámara); BD y comparación en el Wio; quitar la PC | Sí | 🟡 Enlace I2C ✅ · sketch autónomo ✅ (funciona en hardware, portátil con power bank) · **C4b** conectividad Wi-Fi 🟡 en curso (`C4_/`) |
 | **C5** | Pulido: umbral, rendimiento, *liveness* (anti-foto) | Sí | ⏳ Pendiente |
 
 ### C1 — Modelo de embeddings ✅
@@ -383,8 +383,9 @@ iris vacío, 10 ángulos en cero). Interruptor `EMB_SEND_MESH` (0 por defecto) p
 **Objetivo:** que el Wio lea el embedding del Grove por **I2C** y reconozca solo, sin PC y sin la placa XIAO.
 La cámara solo calcula el vector; la base de personas y la comparación viven en el Wio.
 
-**Estado:** el enlace I2C funciona (el Wio recibe el estado y los 512 valores completos, norma correcta). El sketch completo
-(`arduino/wio_autonomo/`) está escrito pero **sin probar en hardware** (reconocimiento, registro con botones, tarjeta SD).
+**Estado:** el enlace I2C funciona (el Wio recibe el estado y los 512 valores completos, norma correcta) y el sketch completo
+(`arduino/wio_autonomo/`, y su versión en inglés `arduino/wio_face_id_en/`) funciona en hardware, incluso alimentado por un power bank.
+Falta calibrar el umbral real. La conectividad Wi-Fi está en la sección **C4b**.
 
 #### Diseño
 | Pieza | Qué hace |
@@ -426,6 +427,42 @@ La primera versión (v1, sobre `evt_i2ccomm` con el esclavo sin inicializar) dej
   cruceta **arriba/abajo** sube/baja el umbral en 0,01.
 - Base y umbral se guardan en la SD (`/fcdb.bin`, ~17 KB); sin SD el sistema funciona pero no recuerda tras apagar.
 - **Pendiente de calibrar:** el umbral real con vectores int8 del Grove (el de referencia, 0,29, es de float alineado).
+
+### C4b — Conectividad "Smart Lock" 🟡 (21 dic 2026)
+
+**Objetivo:** que el Wio envíe **eventos** (solo cambios, nunca logs repetitivos) por Wi-Fi a un servidor HTTPS en la PC, ambos en el hotspot
+del teléfono, y que una página web muestre el log, un espejo de la pantalla del Wio y los usuarios (renombrar y borrar). Todo en inglés.
+Documentos: `C4_/PLAN_C4_Connectivity.md` (diseño) y `C4_/README_C4.md` (instalación y uso).
+
+| Hito | Estado |
+|---|---|
+| M1 Servidor (FastAPI + Uvicorn, HTTPS, SQLite, token, beacon UDP) | ✅ probado con un Wio simulado (21 comprobaciones) |
+| M2 Wi-Fi del Wio + luz de conexión (verde/roja, arriba a la derecha) + descubrimiento | ✅ escrito; **sin probar en la placa real** |
+| M3 Cola de eventos, lotes, todos los eventos del plan | ✅ probado en PC con cámara falsa y TLS |
+| M4 Página: log con colores `<evento> descripción`, *Clear log*, push en vivo | ✅ |
+| M6 Usuarios: renombrar y borrar desde la web; nombres en la SD (`FCDB0002`) | ✅ (sin probar en la placa) |
+| M5 Espejo en vivo de la pantalla del Wio | ⏳ el lienzo es un marcador |
+| M7 Menú solo con la cruceta (sin A/B/C), 3 s de inactividad, ventana Network | ⏳ |
+| M8 Prueba de 30 min en el hotspot | ⏳ |
+
+**Diseño (resumen).**
+- Carpeta `C4_/server/` (PC) y `C4_/wio_smartlock/` (sketch; `smartlock_events.h` = cola y JSON sin hardware, `smartlock_net.h` = Wi-Fi/HTTP).
+- **TLS:** el Wio solo confía en una CA propia (`server_ca.h`, pública). El servidor emite en cada arranque un certificado con las IP actuales
+  de la PC, porque el hotspot cambia la IP; así no hay que regrabar el Wio. Validez desde 1970 (el Wio no tiene reloj).
+- **Descubrimiento:** el servidor emite `SMARTLOCK <ip> <puerto>` por UDP cada 2 s; `SERVER_HOST` es el plan B. Sin baliza (y sin `SERVER_HOST`) no se intenta
+  conectar (una conexión a una PC apagada bloquearía la pantalla varios segundos).
+- **Eventos:** cola de 32 con `seq`; lotes en `POST /api/events`; `POST /api/sync` cada 3 s mantiene la luz verde y entrega órdenes de la web.
+- **Usuarios:** la web solo renombra o borra; el registro es solo en el Wio (la persona debe estar frente a la cámara). Cada orden lleva un `id`
+  y el Wio la aplica una vez.
+- **Privacidad:** ninguna imagen ni vector sale del Wio; el log se borra en cada arranque del servidor y con el botón; la página no tiene
+  contraseña (riesgo aceptado: hotspot con clave). `C4_/.gitignore` excluye `secrets.h` (clave del hotspot y token), `certs/`, `token.txt` y la base.
+
+**Pruebas hechas (sin hardware):** `server/selftest.py` (21 comprobaciones de la API, deduplicación, órdenes, SSE); `wio_smartlock/tests/test_events.cpp`;
+el sketch real ejecutado en PC con una cámara I2C falsa contra el servidor real por HTTPS (eventos una sola vez y en orden, renombrar/borrar desde
+la web, CA equivocada rechazada, corte y vuelta del servidor sin perder eventos y sin congelar el bucle).
+
+**Pendiente en hardware:** actualizar el firmware del RTL8720DN, subir el sketch, comprobar que el hotspot permite tráfico entre dispositivos y
+medir `longest request` (cuánto se pausa la pantalla en cada petición).
 
 ### C5 — Pulido ⏳
 - Umbral definitivo, rendimiento real (ms por rostro), *liveness* si controla un acceso.
@@ -520,6 +557,6 @@ C3_/device_db/
    pasar el `.npz` y la carpeta de fotos por fuera de git; ver `requirements_collect` en el chat: `numpy`, `opencv-python`, `pyserial`).
 3. **`evaluate`** con esos vectores: exactitud, TPR@FAR=1 % y **umbral real** (meta: TPR ≥ 0.70; C1 daba 0.81).
 4. **Estabilidad:** repetir la prueba larga (≥ 10 min) con cara presente casi todo el tiempo.
-5. **C4:** probar `arduino/wio_autonomo` (registro con botones, SD, umbral real); el enlace I2C ya funciona.
+5. **C4b:** seguir `C4_/README_C4.md` (firmware del RTL8720DN, `make_cert.py`, servidor, subir `wio_smartlock`), comprobar la luz verde y los eventos; después M7 (solo cruceta), M5 (espejo) y M8. Calibrar el umbral real con el Wio.
 6. Si la precisión queda corta: filtro de calidad (distancia entre ojos, score del mesh), varias muestras por persona, o int16 en activaciones.
 7. Regenerar `Proyecto_Reconocimiento_Facial.pdf` con este estado.

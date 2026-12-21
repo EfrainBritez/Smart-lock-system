@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Lock</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="brand"><span class="brand-key"></span>SMART LOCK</div>
+    <div class="nav-right">
+      <span id="clock" class="muted"></span>
+      <span id="wio-pill" class="pill off"><i class="led"></i><span id="wio-text">Wio offline</span></span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel events">
+      <header class="panel-head">
+        <h2>EVENTS</h2>
+        <button id="btn-clear" class="btn small">Clear log</button>
+      </header>
+      <ol id="log" class="log"></ol>
+      <p id="log-empty" class="empty">No events yet.</p>
+    </section>
+
+    <section class="panel wio">
+      <header class="panel-head">
+        <h2>WIO INTERFACE</h2>
+        <span class="muted">view only</span>
+      </header>
+      <div class="screen-wrap">
+        <canvas id="screen" width="320" height="240"></canvas>
+      </div>
+    </section>
+
+    <section class="panel users">
+      <header class="panel-head">
+        <h2>USERS</h2>
+        <span class="muted">click a green user to rename or delete</span>
+      </header>
+      <div id="tiles" class="tiles"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <dialog id="dlg-user" class="dlg">
+    <form method="dialog" id="form-user">
+      <h3 id="dlg-user-title">USER</h3>
+      <label for="in-name">Name (1-15: letters, digits, space . _ -)</label>
+      <input id="in-name" maxlength="15" autocomplete="off" spellcheck="false">
+      <p id="dlg-user-err" class="err" hidden></p>
+      <div class="row">
+        <button type="submit" id="btn-save" class="btn green">Save</button>
+        <button type="button" id="btn-delete" class="btn red">Delete user</button>
+        <button type="button" id="btn-cancel" class="btn">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-confirm" class="dlg">
+    <form method="dialog">
+      <h3 id="confirm-title">CONFIRM</h3>
+      <p id="confirm-text"></p>
+      <div class="row">
+        <button type="submit" value="ok" id="confirm-ok" class="btn red">OK</button>
+        <button type="submit" value="cancel" class="btn">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
