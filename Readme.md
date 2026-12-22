@@ -33,7 +33,7 @@ https://github.com/EfrainBritez/Smart-lock-system
 - `face_system.py`: register, list, delete and recognize people (Python)
 - `wio_terminal/wio_terminal.ino`: display and buzzer receiver (Arduino)
 
-## Quick start
+## Quick start (specific to C1, see C2-C4 for Wio standalone functionality)
 
     pip install -r requirements.txt
     python face_system.py register Ana --samples 5
