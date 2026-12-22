@@ -1,19 +1,19 @@
-# C2: compilar y cargar el ejemplo base (`tflm_fd_fm`) en el Grove Vision AI V2
+# C2: build and load the base example (`tflm_fd_fm`) on the Grove Vision AI V2
 
-Objetivo: confirmar que tu entorno puede **compilar y grabar** firmware propio
-y ver el ejemplo de detección de rostros funcionando, SIN tocar todavía nuestro
-modelo. Si esto funciona, C3 es "solo" cambiar un modelo.
+Goal: confirm that your environment can **build and flash** custom firmware and
+see the face detection example running, WITHOUT touching our model yet. If this
+works, C3 is "just" swapping a model.
 
-> Esto reemplaza el firmware SSCMA/SenseCraft del módulo. Mientras tengas el
-> firmware de Himax, `face_system.py --source grove` NO funcionará (usa los
-> comandos AT de SSCMA). Se restaura en cualquier momento (ver abajo).
+> This replaces the module's SSCMA/SenseCraft firmware. While the Himax firmware is
+> loaded, `face_system.py --source grove` will NOT work (it uses the SSCMA AT
+> commands). It can be restored at any time (see below).
 
-## Flujo recomendado en Windows (compilar en WSL2, grabar en Windows)
+## Recommended flow on Windows (build in WSL2, flash from Windows)
 
-WSL2 no ve los puertos COM sin configuración extra (usbipd), así que:
-**compila en WSL2 y graba desde Windows**.
+WSL2 does not see COM ports without extra setup (usbipd), so:
+**build in WSL2 and flash from Windows**.
 
-### 1. Compilar (en WSL2 / Ubuntu)
+### 1. Build (in WSL2 / Ubuntu)
 
     sudo apt update && sudo apt install -y git make python3
     cd $HOME
@@ -21,43 +21,43 @@ WSL2 no ve los puertos COM sin configuración extra (usbipd), así que:
     tar -xvf arm-gnu-toolchain-13.2.rel1-x86_64-arm-none-eabi.tar.xz
     export PATH="$HOME/arm-gnu-toolchain-13.2.Rel1-x86_64-arm-none-eabi/bin/:$PATH"
 
-    ./build_fd_fm.sh        # clona el SDK, compila (~10-30 min) y genera output.img
+    ./build_fd_fm.sh        # clones the SDK, builds (~10-30 min) and produces output.img
 
-Usa el toolchain de Arm indicado y no el `gcc-arm-none-eabi` de `apt`: en mis
-pruebas el de Ubuntu falló con un error de `PRIx64` (otra versión de newlib).
+Use the Arm toolchain listed above and not the `gcc-arm-none-eabi` from `apt`: in my
+tests the Ubuntu one failed with a `PRIx64` error (a different newlib version).
 
-### 2. Llevar el SDK a Windows
+### 2. Bring the SDK to Windows
 
-Copia la carpeta `~/Seeed_Grove_Vision_AI_Module_V2` a Windows (por ejemplo
-`C:\himax\Seeed_Grove_Vision_AI_Module_V2`), o clónala también en Windows y
-copia solo `we2_image_gen_local/output_case1_sec_wlcsp/output.img`.
+Copy the folder `~/Seeed_Grove_Vision_AI_Module_V2` to Windows (for example
+`C:\himax\Seeed_Grove_Vision_AI_Module_V2`), or clone it on Windows as well and
+copy only `we2_image_gen_local/output_case1_sec_wlcsp/output.img`.
 
-### 3. Grabar (en Windows, con Python)
+### 3. Flash (on Windows, with Python)
 
     pip install -r C:\himax\Seeed_Grove_Vision_AI_Module_V2\xmodem\requirements.txt
-    python flash_fd_fm.py COM5 --sdk C:\himax\Seeed_Grove_Vision_AI_Module_V2 --dry-run   # revisa el comando
+    python flash_fd_fm.py COM5 --sdk C:\himax\Seeed_Grove_Vision_AI_Module_V2 --dry-run   # check the command
     python flash_fd_fm.py COM5 --sdk C:\himax\Seeed_Grove_Vision_AI_Module_V2
 
-- Cierra antes Tera Term, el Monitor Serie de Arduino y la pestaña de SenseCraft.
-- Graba el firmware y los 3 modelos (detección, malla facial, iris).
-- Al terminar pregunta si reinicias: pulsa el botón **RESET** del módulo.
+- Close Tera Term, the Arduino Serial Monitor and the SenseCraft tab first.
+- It flashes the firmware and the 3 models (detection, face mesh, iris).
+- When it finishes it asks whether to reset: press the **RESET** button on the module.
 
-### 4. Ver que funciona
+### 4. Check that it works
 
-Abre un terminal serial al puerto del módulo a **921600** baudios (Tera Term,
-PuTTY o minicom). Deberías ver líneas de log por cada frame, y resultados
-cuando hay un rostro delante de la cámara.
+Open a serial terminal on the module's port at **921600** baud (Tera Term,
+PuTTY or minicom). You should see log lines for every frame, and results
+when a face is in front of the camera.
 
-## Restaurar el firmware de fábrica
+## Restore the factory firmware
 
     python flash_fd_fm.py COM5 --sdk C:\himax\Seeed_Grove_Vision_AI_Module_V2 --restore
 
-Graba la imagen `Seeed_SenseCraft_AI*.img` incluida en el SDK (es de dic. 2023).
-Luego puedes usar SenseCraft Web Toolkit como antes.
+This flashes the `Seeed_SenseCraft_AI*.img` image included in the SDK (from Dec 2023).
+Afterwards you can use the SenseCraft Web Toolkit as before.
 
-## Presupuesto de memoria
+## Memory budget
 
-    python memory_budget.py              # nuestro diseno sin pad_img
-    python memory_budget.py --keep-pad   # conservando pad_img
+    python memory_budget.py              # our design without pad_img
+    python memory_budget.py --keep-pad   # keeping pad_img
 
-Es una estimación hecha leyendo el código del SDK, no una medición en el módulo.
+It is an estimate made by reading the SDK code, not a measurement on the module.

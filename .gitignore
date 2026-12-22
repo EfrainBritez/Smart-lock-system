@@ -32,3 +32,6 @@ Thumbs.db
 .vscode/
 .idea/ 
 
+
+# --- Local helper scripts (not part of the repo) ---
+grove_view.py

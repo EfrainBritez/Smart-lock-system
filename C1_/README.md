@@ -1,19 +1,19 @@
-# C1 proposito
+# C1 purpose
 
-C1, solo PC: exportar el modelo, cuantizarlo a int8, pasarlo por Vela y evaluarlo en Python. No necesita hardware y ya nos dice si el modelo es viable.
+C1, PC only: export the model, quantize it to int8, run it through Vela and evaluate it in Python. It needs no hardware and already tells us whether the model is viable.
 
-# C1: modelo de embeddings para el Grove Vision AI V2 (solo PC)
+# C1: embedding model for the Grove Vision AI V2 (PC only)
 
-Pipeline: ONNX float32 -> TFLite int8 -> Vela (NPU Ethos-U55) -> evaluacion.
+Pipeline: ONNX float32 -> TFLite int8 -> Vela (Ethos-U55 NPU) -> evaluation.
 
-    pip install -r requirements_c1.txt        # recomendado: Linux / WSL2, venv nuevo
+    pip install -r requirements_c1.txt        # recommended: Linux / WSL2, fresh venv
 
-    python 01_get_model.py                    # copia MobileFaceNet (buffalo_s) a models/
-    python 02_prepare_data.py --lfw           # o: --images dataset/  (dataset/<persona>/*.jpg)
+    python 01_get_model.py                    # copies MobileFaceNet (buffalo_s) to models/
+    python 02_prepare_data.py --lfw           # or: --images dataset/  (dataset/<person>/*.jpg)
     python 03_quantize.py                     # work/tflite/*_full_integer_quant.tflite
-    python 04_vela.py                         # work/vela/*_vela.tflite + resumen
+    python 04_vela.py                         # work/vela/*_vela.tflite + summary
     python 05_evaluate.py                     # float32 vs int8
 
-Licencia: los modelos de InsightFace son solo para investigacion no comercial,
-y los .onnx/.tflite derivados heredan esa restriccion (por eso models/ y work/
-estan en .gitignore).
+License: the InsightFace models are for non-commercial research only,
+and the derived .onnx/.tflite files inherit that restriction (that is why models/ and work/
+are in .gitignore).

@@ -1,45 +1,45 @@
-# C3a: embedding facial calculado dentro del Grove Vision AI V2
+# C3a: face embedding computed inside the Grove Vision AI V2
 
-El firmware `tflm_fd_fm` ya detecta rostros. Este parche le añade un cuarto modelo,
-la MobileFaceNet int8 compilada con Vela, que corre en la NPU y devuelve un vector de
-512 valores int8 por rostro.
+The `tflm_fd_fm` firmware already detects faces. This patch adds a fourth model,
+the int8 MobileFaceNet compiled with Vela, which runs on the NPU and returns an
+int8 vector of 512 values per face.
 
-    plano Y (gris 320x240) -> recorte CUADRADO alrededor de la caja del detector (1.25x)
-    -> 112x112 -> Y replicado a 3 canales -> NPU -> vector int8[512] -> JSON "embedding"
+    Y plane (gray 320x240) -> SQUARE crop around the detector box (1.25x)
+    -> 112x112 -> Y replicated to 3 channels -> NPU -> int8[512] vector -> JSON "embedding"
 
-Sin alineación con landmarks: es la línea base. C3b mide cuánto cuesta eso.
-**Actualización (15 dic):** la alineación y los eventos más chicos están en los parches C3c y C3d (secciones 8 y 9 al final).
-La malla facial y el iris siguen corriendo como antes (así el JSON conserva su forma).
+No landmark alignment: this is the baseline. C3b measures how much that costs.
+**Update (15 Dec):** alignment and smaller events are in patches C3c and C3d (sections 8 and 9 at the end).
+The face mesh and the iris keep running as before (so the JSON keeps its shape).
 
-## Qué está verificado y qué no
+## What is verified and what is not
 
-- Verificado: el parche aplica sobre el commit `d3265e20...`, el firmware compila y enlaza,
-  la imagen mide 393 KB (límite 1 MB) y el modelo en flash queda en 0x400000-0x718280.
-  La herramienta de Python se probó con eventos sintéticos.
-- NO verificado (no tengo el módulo): que el modelo corra en la NPU, que el recorte y la
-  reducción del firmware coincidan con la réplica de Python, el tiempo real por rostro
-  (Vela estima ~177 ms) y que la SRAM alcance (mi estimación deja ~360 KiB libres).
+- Verified: the patch applies on commit `d3265e20...`, the firmware builds and links,
+  the image is 393 KB (limit 1 MB) and the model in flash ends up at 0x400000-0x718280.
+  The Python tool was tested with synthetic events.
+- NOT verified (the module was not available at that time): that the model runs on the NPU, that the firmware's crop and
+  downscale match the Python replica, the real time per face
+  (Vela estimates ~177 ms) and that the SRAM is enough (my estimate leaves ~360 KiB free).
 
-## Pasos
+## Steps
 
-### 1. Recompilar el modelo con la configuración oficial de Vela (carpeta C1, Windows o WSL)
+### 1. Rebuild the model with the official Vela configuration (C1 folder, Windows or WSL)
 
     python 04_vela.py
 
-Usa el `vela_config.ini` nuevo (el oficial de Seeed). El resultado es
+It uses the new `vela_config.ini` (the official one from Seeed). The result is
 `work/vela/embedding_fp32_full_integer_quant_vela.tflite` (~3.24 MB).
 
-### 2. Aplicar el parche y compilar (WSL)
+### 2. Apply the patch and build (WSL)
 
     python3 apply_c3a.py --sdk ~/Seeed_Grove_Vision_AI_Module_V2
     ./build_fd_fm.sh
 
-Si el parche dice que un ancla aparece 0 veces, tu SDK no es el commit probado: avísame.
-Para deshacerlo: `python3 apply_c3a.py --sdk ~/Seeed_Grove_Vision_AI_Module_V2 --revert`.
+If the patch says an anchor appears 0 times, your SDK is not the tested commit: report it.
+To undo it: `python3 apply_c3a.py --sdk ~/Seeed_Grove_Vision_AI_Module_V2 --revert`.
 
-### 3. Llevar a Windows el firmware y el modelo
+### 3. Bring the firmware and the model to Windows
 
-El modelo debe llamarse con su dirección de flash, para que `flash_fd_fm.py` lo detecte:
+The model must be named with its flash address so that `flash_fd_fm.py` detects it:
 
     S=~/Seeed_Grove_Vision_AI_Module_V2
     D=/mnt/c/himax/Seeed_Grove_Vision_AI_Module_V2
@@ -47,75 +47,75 @@ El modelo debe llamarse con su dirección de flash, para que `flash_fd_fm.py` lo
     cp "/mnt/c/Users/Efrain/Documents/Casptone/Wio terminal/C1_/work/vela/embedding_fp32_full_integer_quant_vela.tflite" \
        $D/model_zoo/tflm_fd_fm/3_embedding_0x400000.tflite
 
-(Ajusta la ruta del modelo a donde esté tu carpeta C1.)
+(Adjust the model path to wherever your C1 folder is.)
 
-### 4. Grabar (Windows)
+### 4. Flash (Windows)
 
     python flash_fd_fm.py COM7 --sdk C:\himax\Seeed_Grove_Vision_AI_Module_V2 --dry-run
 
-Debe listar **4** modelos (los 3 de siempre + `3_embedding_0x400000.tflite`). Después,
-sin `--dry-run`. La transferencia es más larga que antes porque el modelo pesa 3.2 MB.
-Pulsa RESET al terminar.
+It must list **4** models (the usual 3 + `3_embedding_0x400000.tflite`). Then run it
+without `--dry-run`. The transfer takes longer than before because the model is 3.2 MB.
+Press RESET when it finishes.
 
-### 5. Comprobar el arranque (PuTTY, 921600 baudios, ANTES de pulsar RESET)
+### 5. Check the boot (PuTTY, 921600 baud, BEFORE pressing RESET)
 
-Busca una línea que empiece por `EMB:`:
+Look for a line that starts with `EMB:`. The messages below are printed by the firmware, in Spanish:
 
-| Línea | Significado |
+| Line | Meaning |
 |---|---|
-| `EMB: modelo listo (in scale=7843 e-6, zp=-1 \| out scale=... e-6, zp=...)` | Todo bien. |
-| `EMB: no hay modelo TFLite en 0x400000; embeddings desactivados` | El modelo no se grabó: revisa el paso 4. El resto del firmware funciona. |
-| `EMB: AllocateTensors fallo (arena insuficiente?)` | Mándame el mensaje completo. |
-| `EMB: tipo o tamano de tensores inesperado (...)` | El modelo no es el esperado (112x112x3 -> 512 int8). |
-| No imprime nada o se reinicia en bucle | Mándame lo que veas; se restaura con `--restore`. |
+| `EMB: modelo listo (in scale=7843 e-6, zp=-1 \| out scale=... e-6, zp=...)` | All good ("model ready"). |
+| `EMB: no hay modelo TFLite en 0x400000; embeddings desactivados` | The model was not flashed ("no TFLite model at 0x400000; embeddings disabled"): check step 4. The rest of the firmware works. |
+| `EMB: AllocateTensors fallo (arena insuficiente?)` | AllocateTensors failed (arena too small?). Report the full message. |
+| `EMB: tipo o tamano de tensores inesperado (...)` | The model is not the expected one (112x112x3 -> 512 int8). |
+| Prints nothing or restarts in a loop | Report what you see; restore with `--restore`. |
 
-### 6. Validar los vectores (cierra PuTTY antes)
+### 6. Validate the vectors (close PuTTY first)
 
-    python device_embeddings.py watch COM7 --onnx C:\ruta\C1_\models\embedding_fp32.onnx
+    python device_embeddings.py watch COM7 --onnx C:\path\C1_\models\embedding_fp32.onnx
 
-Pon un rostro a 40-60 cm. Cada línea compara el vector del módulo con el que calcula
-Python (float32) sobre el MISMO recorte. Esperable: cos alto (~0.9 o más). Por debajo de
-~0.8 indica un problema (orden de canales, cuantización, recorte...). Al final muestra el
-tick medio del embedding en ciclos de CPU.
+Put a face 40-60 cm from the camera. Each line compares the module's vector with the one Python
+computes (float32) on the SAME crop. Expected: a high cosine (~0.9 or more). Below
+~0.8 means a problem (channel order, quantization, crop...). At the end it shows the mean
+embedding tick in CPU cycles.
 
-### 7. C3b: precisión real (misma persona vs distinta)
+### 7. C3b: real accuracy (same person vs different person)
 
     python device_embeddings.py collect COM7 Ana --count 30
     python device_embeddings.py collect COM7 Luis --count 30
     python device_embeddings.py evaluate
 
-Varía el ángulo y la distancia mientras captura. Compara con `05_evaluate.py` de la etapa A.
+Vary the angle and the distance while capturing. Compare with `05_evaluate.py` from stage A.
 
-## 8. C3c: cara alineada con el face mesh (`Apply_c3c.py`)
+## 8. C3c: face aligned with the face mesh (`Apply_c3c.py`)
 
-Alinea la cara con 5 puntos del face mesh (ojos, nariz, boca) antes del embedding. En Python (float32, 4 personas) subió el
-TPR@FAR=1 % de 0.23 a 0.76. Requiere C3a v2 ya aplicado. Solo toca `cvapp_fd_fm.cpp`.
+It aligns the face using 5 face-mesh points (eyes, nose, mouth) before the embedding. In Python (float32, 4 people) it raised
+TPR@FAR=1 % from 0.23 to 0.76. It requires C3a v2 to be applied already. It only touches `cvapp_fd_fm.cpp`.
 
     # WSL
     cp "/mnt/c/Users/Efrain/Documents/Casptone/Wio terminal/C3_/Apply_c3c.py" ~/
     python3 ~/Apply_c3c.py --sdk ~/Seeed_Grove_Vision_AI_Module_V2
     cd "/mnt/c/Users/Efrain/Documents/Casptone/Wio terminal/C2_" && ./build_fd_fm.sh
-    # copiar output.img a C:\himax\...\we2_image_gen_local\output_case1_sec_wlcsp\ (como en el paso 3)
+    # copy output.img to C:\himax\...\we2_image_gen_local\output_case1_sec_wlcsp\ (as in step 3)
 
     # Windows
     python flash_fd_fm.py COM7 --sdk C:\himax\Seeed_Grove_Vision_AI_Module_V2 --firmware-only
 
-Arranque esperado: `EMB: modelo listo C3c (...)`. Para deshacer: `--revert` y recompilar.
-Si el embedding sale con `valid=0` casi siempre: score del mesh < 0.35, distancia entre ojos fuera de 18–150 px o caja cuadrada exacta.
-Sola, esta versión se reinició por watchdog cada 3 a 21 eventos (ver C3d).
+Expected boot line: `EMB: modelo listo C3c (...)`. To undo: `--revert` and rebuild.
+If the embedding almost always comes out with `valid=0`: mesh score < 0.35, eye distance outside 18–150 px, or an exactly square box.
+On its own, this version restarted through the watchdog every 3 to 21 events (see C3d).
 
-## 9. C3d: eventos sin los 468 puntos del mesh (`Apply_c3d.py`)
+## 9. C3d: events without the 468 mesh points (`Apply_c3d.py`)
 
-Quita los 468 puntos del evento (y el struct que los construye). Resultado: eventos de 3–7 KB en vez de 13–16 KB y
-**sin reinicios en una prueba de 7 min 25 s** (2118 eventos, 557 con embedding válido). Requiere C3c aplicado.
+It removes the 468 points from the event (and the struct that builds them). Result: events of 3–7 KB instead of 13–16 KB and
+**no restarts in a 7 min 25 s test** (2118 events, 557 with a valid embedding). It requires C3c to be applied.
 
-    python3 ~/Apply_c3d.py --sdk ~/Seeed_Grove_Vision_AI_Module_V2     # luego build, copiar y --firmware-only como arriba
+    python3 ~/Apply_c3d.py --sdk ~/Seeed_Grove_Vision_AI_Module_V2     # then build, copy and --firmware-only as above
 
-Arranque esperado: `EMB: modelo listo C3d (...)`. Deshacer: `--revert`. Interruptor `EMB_SEND_MESH` (0 por defecto) para volver a enviar los puntos.
-Con C3d `collect` ya no guarda puntos (no hacen falta); `Device_embeddings.py realign` solo sirve con datos recolectados antes.
+Expected boot line: `EMB: modelo listo C3d (...)`. Undo: `--revert`. Switch `EMB_SEND_MESH` (0 by default) to send the points again.
+With C3d, `collect` no longer stores points (they are not needed); `Device_embeddings.py realign` is only useful with data collected before.
 
-### Qué falta
+### What is missing
 
-- Recolectar con C3d a ≥ 5 personas (`collect COM7 <nombre> --count 30`) y correr `evaluate` para fijar el umbral.
-- Los parches C3c y C3d se probaron sobre una copia del código del SDK (aplicar, revertir, función de C contra Python);
-  la compilación y la prueba en el Grove las hizo el equipo con el toolchain de Arm.
+- Collect with C3d from ≥ 5 people (`collect COM7 <name> --count 30`) and run `evaluate` to set the threshold.
+- Patches C3c and C3d were tested on a copy of the SDK code (apply, revert, C function against Python);
+  the build and the test on the Grove were done by the team with the Arm toolchain.

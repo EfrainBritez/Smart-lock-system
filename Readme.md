@@ -16,22 +16,17 @@ https://github.com/EfrainBritez/Smart-lock-system
 - **Stage C (in progress):** run the embedding model (quantized MobileFaceNet)
   on the Grove's NPU, and move the database and matching to the Wio Terminal
   so the PC is no longer needed.
-  Plan por sub-etapas
-- **Sub-stages**
-  
-  C1, solo PC: exportar el modelo, cuantizarlo a int8, pasarlo por Vela y evaluarlo en Python. No necesita hardware y ya nos dice si el modelo es viable.
+  Plan by sub-stage:
 
-
-  C2, toolchain: compilar y cargar el ejemplo tflm_fd_fm sin modificarlo, para confirmar que el entorno de compilación y la carga funcionan.
-
-
-  C3, embedding en el Grove: integrar el modelo, hacer que el módulo envíe el vector por serial a la PC y compararlo con la referencia de C1.
-
-
-  C4, Wio autónomo: conectar Grove y Wio directamente por UART, mover la base de datos y la comparación al Wio, y retirar la PC.
-
-
-  C5, pulido: umbral, rendimiento y, si el sistema controla un acceso, detección de fotos falsas.
+  - **C1, PC only:** export the model, quantize it to int8, run it through Vela and evaluate it in Python.
+    It needs no hardware and already tells us whether the model is viable.
+  - **C2, toolchain:** build and load the `tflm_fd_fm` example unmodified, to confirm that the
+    build and flashing environment works.
+  - **C3, embedding in the Grove:** integrate the model, make the module send the vector over serial to the PC
+    and compare it with the C1 reference.
+  - **C4, standalone Wio:** connect the Grove and the Wio directly over a cable, move the database and the
+    comparison to the Wio, and remove the PC.
+  - **C5, polish:** threshold, performance and, if the system controls access, fake-photo (spoof) detection.
 
 ## Structure
 
